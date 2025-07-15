@@ -1,15 +1,16 @@
 # Discord Reaction Scanner
 
-A fast, optimized tool to scan Discord servers for messages you've reacted to with specific emojis. Get your data in CSV format and browse it with an interactive HTML interface.
+A fast, optimized tool to scan Discord servers for messages with specific emoji reactions. Get your data in CSV format and browse it with an interactive HTML interface.
 
 ## Features
 
-- 🚀 **Fast & Optimized**: Concurrent scanning with smart rate limiting
-- 📊 **Multiple Formats**: Export to CSV and interactive HTML
+- 🚀 **Fast & Optimized**: Concurrent scanning with smart pre-filtering
+- 📊 **Multiple Formats**: Export to CSV and interactive HTML with pagination
 - 🎯 **Multiple Emojis**: Search for multiple reaction types at once
 - 🔄 **Resumable**: Interrupted scans can be resumed
-- 📱 **Responsive**: Mobile-friendly HTML interface
+- 📱 **Responsive**: Mobile-friendly HTML interface with dynamic loading
 - 🎥 **Media Support**: Proper handling of images and videos
+- ⚡ **Efficient**: Only processes messages that have the target reactions
 
 ## Quick Start
 
@@ -22,7 +23,6 @@ pip install -r requirements.txt
 Create a `.env` file:
 ```env
 DISCORD_TOKEN=your_bot_token_here
-TARGET_USER_ID=123456789012345678
 EMOJI=😂,🤣,😆
 ```
 
@@ -36,7 +36,6 @@ python main.py
 | Variable | Description | Example |
 |----------|-------------|---------|
 | `DISCORD_TOKEN` | Your Discord bot token | `your_token_here` |
-| `TARGET_USER_ID` | Your Discord user ID | `123456789012345678` |
 | `EMOJI` | Emoji(s) to search for | `😂` or `😂,🤣,😆` |
 | `FILTER_CHANNEL_ID` | Scan only specific channel (optional) | `123456789012345678` |
 | `CUTOFF` | Ignore messages before this date (optional) | `2024-01-01T00:00:00+00:00` |
@@ -44,12 +43,7 @@ python main.py
 | `MAX_CONCURRENT_CHANNELS` | Concurrent channel limit | `3` |
 | `RATE_LIMIT_DELAY` | Delay between batches in seconds | `0.5` |
 
-## Getting Your Discord User ID
-
-1. Enable Developer Mode in Discord (Settings → Advanced → Developer Mode)
-2. Right-click your username and select "Copy User ID"
-
-## Creating a Discord Bot
+## Getting Discord Bot Token
 
 1. Go to [Discord Developer Portal](https://discord.com/developers/applications)
 2. Create a new application

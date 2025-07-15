@@ -2,13 +2,14 @@
 
 import csv
 import datetime as dt
+import json
 from typing import List, Tuple
 
-from config import CSV_OUTPUT, HTML_OUTPUT
+import config
 
 def export_to_csv(hits: List[Tuple]) -> None:
     """Export hits to CSV file."""
-    with open(CSV_OUTPUT, "w", newline="", encoding="utf-8") as f:
+    with open(config.CSV_OUTPUT, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["Jump URL", "Timestamp", "Channel", "Content", "Media URLs", "Emoji", "Reaction Count"])
         
@@ -25,7 +26,7 @@ def export_to_csv(hits: List[Tuple]) -> None:
             writer.writerow([jump_url, timestamp, channel, display_content, media_str, emoji_used, reaction_count])
 
 def generate_html(hits: List[Tuple]) -> None:
-    """Generate interactive HTML page."""
+    """Generate interactive HTML page with dynamic loading."""
     if not hits:
         return
     
@@ -62,215 +63,269 @@ def generate_html(hits: List[Tuple]) -> None:
     # Sort by timestamp (newest first)
     processed_hits.sort(key=lambda x: x['timestamp'], reverse=True)
     
-    html_content = _generate_html_template(emoji_display, total_messages, channels, processed_hits)
+    # Embed data directly in HTML for offline use
+    json_data = {
+        'messages': processed_hits,
+        'total': total_messages,
+        'channels': channels,
+        'emojis': emoji_display
+    }
     
-    with open(HTML_OUTPUT, 'w', encoding='utf-8') as f:
+    # Also save as separate JSON file for potential future use
+    with open(config.JSON_OUTPUT, 'w', encoding='utf-8') as f:
+        json.dump(json_data, f, ensure_ascii=False)
+    
+    html_content = _generate_dynamic_html_template(emoji_display, total_messages, channels, json_data)
+    
+    with open(config.HTML_OUTPUT, 'w', encoding='utf-8') as f:
         f.write(html_content)
     
-    print(f"   ✨ Generated interactive HTML with {len(hits)} messages")
+    print(f"   ✨ Generated dynamic HTML with {len(hits)} messages and pagination")
+    print(f"   📊 JSON data saved for fast loading")
 
-def _generate_html_template(emoji_display: str, total_messages: int, channels: List[str], processed_hits: List[dict]) -> str:
-    """Generate the HTML template string."""
+def _generate_dynamic_html_template(emoji_display: str, total_messages: int, channels: List[str], json_data: dict) -> str:
+    """Generate the dynamic HTML template with pagination."""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Discord Reacted Messages ({emoji_display})</title>
+    <title>Messages Discord Potentiellement Drôles</title>
     <style>
         * {{ margin: 0; padding: 0; box-sizing: border-box; }}
         
         body {{
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
+            background: #f5f5f5;
             color: #333;
+            line-height: 1.4;
         }}
         
-        .container {{ max-width: 1200px; margin: 0 auto; padding: 20px; }}
+        .container {{ max-width: 1400px; margin: 0 auto; padding: 20px; }}
         
         .header {{
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
             text-align: center;
         }}
         
         .header h1 {{
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: #2c3e50;
         }}
         
-        .controls {{
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            padding: 20px;
+        .header p {{ color: #666; font-size: 14px; }}
+        
+        .toolbar {{
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
             margin-bottom: 20px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         }}
         
-        .filter-group {{
+        .filters {{
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }}
+        
+        .filter-item {{
             display: flex;
-            gap: 15px;
-            align-items: center;
-            flex-wrap: wrap;
+            flex-direction: column;
+            gap: 4px;
         }}
         
-        .filter-group label {{ font-weight: 600; color: #555; }}
+        .filter-item label {{
+            font-weight: 600;
+            font-size: 12px;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }}
         
-        .filter-group input, .filter-group select {{
-            padding: 10px 15px;
-            border: 2px solid #e1e5e9;
-            border-radius: 10px;
+        .filter-item input, .filter-item select {{
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
             font-size: 14px;
-            transition: all 0.3s ease;
+            background: white;
         }}
         
-        .filter-group input:focus, .filter-group select:focus {{
+        .filter-item input:focus, .filter-item select:focus {{
             outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: #4a90e2;
+        }}
+        
+        .pagination {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid #eee;
+        }}
+        
+        .pagination-info {{ font-size: 14px; color: #666; }}
+        
+        .pagination-controls {{
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }}
+        
+        .pagination-controls button {{
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }}
+        
+        .pagination-controls button:hover:not(:disabled) {{
+            background: #f0f0f0;
+        }}
+        
+        .pagination-controls button:disabled {{
+            opacity: 0.5;
+            cursor: not-allowed;
         }}
         
         .messages-container {{
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         }}
         
-        .message-item {{
+        .message {{
             padding: 20px;
             border-bottom: 1px solid #f0f0f0;
-            transition: all 0.3s ease;
         }}
         
-        .message-item:hover {{ background: rgba(102, 126, 234, 0.05); }}
-        .message-item:last-child {{ border-bottom: none; }}
+        .message:last-child {{ border-bottom: none; }}
         
         .message-header {{
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 16px;
         }}
         
-        .message-meta {{
+        .message-info {{
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
+            flex-wrap: wrap;
         }}
         
-        .message-channel {{
-            display: inline-block;
-            background: #667eea;
+        .channel-tag {{
+            background: #4a90e2;
             color: white;
-            padding: 4px 12px;
-            border-radius: 20px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }}
+        
+        .message-date {{
+            color: #888;
+            font-size: 12px;
+        }}
+        
+        .reaction-badge {{
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }}
+        
+        .jump-link {{
+            background: #28a745;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
             font-size: 12px;
             font-weight: 600;
         }}
         
-        .message-date {{ color: #666; font-size: 14px; }}
+        .jump-link:hover {{
+            background: #218838;
+        }}
         
         .message-content {{
-            background: rgba(102, 126, 234, 0.08);
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 15px;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            border-left: 3px solid #4a90e2;
             font-style: italic;
-            border-left: 3px solid #667eea;
+            white-space: pre-wrap;
         }}
-        
-        .reaction-info {{
-            display: inline-flex;
-            align-items: center;
-            background: rgba(102, 126, 234, 0.1);
-            padding: 4px 8px;
-            border-radius: 15px;
-            font-size: 12px;
-            margin-left: 10px;
-        }}
-        
-        .reaction-emoji {{ margin-right: 4px; }}
         
         .media-grid {{
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 10px;
-            margin-bottom: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 12px;
+            margin-bottom: 12px;
         }}
         
         .media-item {{
             position: relative;
-            border-radius: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
             overflow: hidden;
-            background: #f5f5f5;
         }}
         
-        .media-item img, .media-item video {{
+        .media-item img {{
             width: 100%;
-            height: 120px;
+            height: 200px;
             object-fit: cover;
-            transition: transform 0.3s ease;
-            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.2s;
         }}
         
-        .media-item img {{ cursor: pointer; }}
-        .media-item img:hover {{ transform: scale(1.05); }}
-        .media-item video:hover {{ transform: scale(1.02); }}
+        .media-item img:hover {{
+            opacity: 0.9;
+        }}
+        
+        .media-item video {{
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }}
         
         .media-badge {{
             position: absolute;
-            top: 5px;
-            right: 5px;
-            background: rgba(0, 0, 0, 0.7);
+            top: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.7);
             color: white;
             padding: 2px 6px;
-            border-radius: 10px;
+            border-radius: 2px;
             font-size: 10px;
         }}
         
-        .jump-button {{
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            padding: 12px 24px;
-            border: none;
-            border-radius: 25px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: inline-block;
-        }}
-        
-        .jump-button:hover {{
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }}
-        
-        .no-results {{
-            text-align: center;
-            padding: 60px;
-            color: #666;
-            font-size: 18px;
-        }}
-        
-        .emoji {{ font-size: 1.5em; margin: 0 10px; }}
-        
         .message-id {{
             color: #999;
-            font-size: 11px;
+            font-size: 10px;
             font-family: 'Courier New', monospace;
+        }}
+        
+        .loading, .no-results {{
+            text-align: center;
+            padding: 40px;
+            color: #666;
         }}
         
         .modal {{
@@ -281,76 +336,104 @@ def _generate_html_template(emoji_display: str, total_messages: int, channels: L
             top: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.9);
+            background: rgba(0,0,0,0.9);
         }}
         
         .modal-content {{
             margin: auto;
             display: block;
-            width: 80%;
-            max-width: 700px;
-            max-height: 80%;
+            max-width: 90%;
+            max-height: 90%;
             object-fit: contain;
         }}
         
         .close {{
             position: absolute;
-            top: 15px;
-            right: 35px;
-            color: #f1f1f1;
-            font-size: 40px;
-            font-weight: bold;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 30px;
             cursor: pointer;
         }}
         
         @media (max-width: 768px) {{
-            .message-header {{ flex-direction: column; align-items: flex-start; gap: 10px; }}
-            .filter-group {{ flex-direction: column; align-items: stretch; }}
-            .header h1 {{ font-size: 2em; }}
-            .media-grid {{ grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }}
+            .container {{ padding: 10px; }}
+            .filters {{ grid-template-columns: 1fr; }}
+            .message-header {{ flex-direction: column; align-items: flex-start; }}
+            .media-grid {{ grid-template-columns: 1fr; }}
+            .pagination {{ flex-direction: column; gap: 12px; }}
         }}
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1><span class="emoji">{emoji_display}</span> My Discord Reactions <span class="emoji">{emoji_display}</span></h1>
-            <p>{total_messages} messages I reacted to with {emoji_display}</p>
+            <h1>Messages Discord Potentiellement Drôles</h1>
+            <p>{total_messages} messages au total trouvés</p>
         </div>
         
-        <div class="controls">
-            <div class="filter-group">
-                <label for="search">🔍 Search:</label>
-                <input type="text" id="search" placeholder="Search by channel, date, or content...">
+        <div class="toolbar">
+            <div class="filters">
+                <div class="filter-item">
+                    <label>Recherche</label>
+                    <input type="text" id="search" placeholder="Rechercher contenu, salon, ou date...">
+                </div>
                 
-                <label for="channel-filter">📁 Channel:</label>
-                <select id="channel-filter">
-                    <option value="">All Channels</option>
-                    {''.join(f'<option value="{channel}">{channel}</option>' for channel in channels)}
-                </select>
+                <div class="filter-item">
+                    <label>Salon</label>
+                    <select id="channel-filter">
+                        <option value="">Tous les salons</option>
+                        {''.join(f'<option value="{channel}">{channel}</option>' for channel in channels)}
+                    </select>
+                </div>
                 
-                <label for="sort-order">📅 Sort:</label>
-                <select id="sort-order">
-                    <option value="newest">Newest First</option>
-                    <option value="oldest">Oldest First</option>
-                    <option value="channel">By Channel</option>
-                </select>
+                <div class="filter-item">
+                    <label>Trier par</label>
+                    <select id="sort-order">
+                        <option value="newest">Plus récent d'abord</option>
+                        <option value="oldest">Plus ancien d'abord</option>
+                        <option value="channel">Par salon</option>
+                        <option value="reactions">Par nombre de réactions</option>
+                    </select>
+                </div>
                 
-                <label for="media-filter">🖼️ Media:</label>
-                <select id="media-filter">
-                    <option value="">All Messages</option>
-                    <option value="with-media">With Media Only</option>
-                    <option value="text-only">Text Only</option>
-                </select>
+                <div class="filter-item">
+                    <label>Filtre média</label>
+                    <select id="media-filter">
+                        <option value="">Tous les messages</option>
+                        <option value="with-media">Avec médias seulement</option>
+                        <option value="text-only">Texte seulement</option>
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <label>Par page</label>
+                    <select id="page-size">
+                        <option value="25">25</option>
+                        <option value="50" selected>50</option>
+                        <option value="100">100</option>
+                        <option value="200">200</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="pagination">
+                <div id="results-info">Chargement...</div>
+                <div class="pagination-controls">
+                    <button id="first-page" disabled>Premier</button>
+                    <button id="prev-page" disabled>Précédent</button>
+                    <span id="page-info">Page 1 sur 1</span>
+                    <button id="next-page" disabled>Suivant</button>
+                    <button id="last-page" disabled>Dernier</button>
+                </div>
             </div>
         </div>
         
         <div class="messages-container">
-            <div id="messages-list">
-                {''.join(_generate_message_html(hit) for hit in processed_hits)}
-            </div>
+            <div id="loading" class="loading">Chargement des messages...</div>
+            <div id="messages-list" style="display: none;"></div>
             <div id="no-results" class="no-results" style="display: none;">
-                <p>🔍 No messages found matching your filters</p>
+                <p>Aucun message trouvé correspondant à vos filtres</p>
             </div>
         </div>
     </div>
@@ -361,57 +444,256 @@ def _generate_html_template(emoji_display: str, total_messages: int, channels: L
     </div>
     
     <script>
+        // Embedded data for offline use
+        const DATA = {json.dumps(json_data, ensure_ascii=False)};
+        
+        // Global state
+        let allMessages = [];
+        let filteredMessages = [];
+        let currentPage = 1;
+        let pageSize = 50;
+        
+        // DOM elements
         const searchInput = document.getElementById('search');
         const channelFilter = document.getElementById('channel-filter');
         const sortOrder = document.getElementById('sort-order');
         const mediaFilter = document.getElementById('media-filter');
+        const pageSizeSelect = document.getElementById('page-size');
         const messagesList = document.getElementById('messages-list');
         const noResults = document.getElementById('no-results');
+        const loading = document.getElementById('loading');
+        const resultsInfo = document.getElementById('results-info');
+        const pageInfo = document.getElementById('page-info');
         
-        let allMessages = Array.from(document.querySelectorAll('.message-item'));
+        // Pagination buttons
+        const firstPageBtn = document.getElementById('first-page');
+        const prevPageBtn = document.getElementById('prev-page');
+        const nextPageBtn = document.getElementById('next-page');
+        const lastPageBtn = document.getElementById('last-page');
         
-        function filterAndSortMessages() {{
+        // Load data and initialize
+        function loadData() {{
+            try {{
+                // Use embedded data instead of fetching
+                allMessages = DATA.messages;
+                filteredMessages = [...allMessages];
+                
+                // Debug: Log media URLs to console
+                console.log('Total messages loaded:', allMessages.length);
+                let videoCount = 0;
+                allMessages.forEach((msg, index) => {{
+                    if (msg.media_urls && msg.media_urls.length > 0) {{
+                        console.log(`Message ${{index + 1}} media:`, msg.media_urls);
+                        msg.media_urls.forEach(url => {{
+                            const videoExtensions = /\\.(mp4|mov|webm|avi|mkv|flv|m4v|3gp|wmv)$/i;
+                            const discordVideo = url.includes('cdn.discordapp.com') && (url.includes('.mp4') || url.includes('.mov') || url.includes('.webm'));
+                            if (videoExtensions.test(url) || discordVideo) {{
+                                videoCount++;
+                                console.log('Video detected:', url);
+                            }}
+                        }});
+                    }}
+                }});
+                console.log('Total videos detected:', videoCount);
+                
+                // Initialize filters
+                initializeFilters();
+                
+                // Hide loading, show content
+                loading.style.display = 'none';
+                messagesList.style.display = 'block';
+                
+                // Initial render
+                filterAndSort();
+            }} catch (error) {{
+                console.error('Error loading data:', error);
+                loading.innerHTML = '❌ Erreur lors du chargement des données de messages';
+            }}
+        }}
+        
+        function initializeFilters() {{
+            searchInput.addEventListener('input', debounce(filterAndSort, 300));
+            channelFilter.addEventListener('change', filterAndSort);
+            sortOrder.addEventListener('change', filterAndSort);
+            mediaFilter.addEventListener('change', filterAndSort);
+            pageSizeSelect.addEventListener('change', () => {{
+                pageSize = parseInt(pageSizeSelect.value);
+                currentPage = 1;
+                updateDisplay();
+            }});
+            
+            // Pagination controls
+            firstPageBtn.addEventListener('click', () => {{ currentPage = 1; updateDisplay(); }});
+            prevPageBtn.addEventListener('click', () => {{ if (currentPage > 1) {{ currentPage--; updateDisplay(); }} }});
+            nextPageBtn.addEventListener('click', () => {{ if (currentPage < getTotalPages()) {{ currentPage++; updateDisplay(); }} }});
+            lastPageBtn.addEventListener('click', () => {{ currentPage = getTotalPages(); updateDisplay(); }});
+        }}
+        
+        function debounce(func, wait) {{
+            let timeout;
+            return function executedFunction(...args) {{
+                const later = () => {{
+                    clearTimeout(timeout);
+                    func(...args);
+                }};
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            }};
+        }}
+        
+        function filterAndSort() {{
             const searchTerm = searchInput.value.toLowerCase();
             const selectedChannel = channelFilter.value;
             const sortBy = sortOrder.value;
             const mediaFilterValue = mediaFilter.value;
             
-            let filteredMessages = allMessages.filter(msg => {{
-                const channelMatch = !selectedChannel || msg.dataset.channel === selectedChannel;
+            // Filter messages
+            filteredMessages = allMessages.filter(msg => {{
+                const channelMatch = !selectedChannel || msg.channel === selectedChannel;
                 const searchMatch = !searchTerm || 
-                    msg.dataset.channel.toLowerCase().includes(searchTerm) ||
-                    msg.dataset.date.toLowerCase().includes(searchTerm) ||
-                    msg.dataset.content.toLowerCase().includes(searchTerm);
+                    msg.channel.toLowerCase().includes(searchTerm) ||
+                    msg.readable_date.toLowerCase().includes(searchTerm) ||
+                    msg.content.toLowerCase().includes(searchTerm);
                 
                 const mediaMatch = mediaFilterValue === '' || 
-                    (mediaFilterValue === 'with-media' && msg.dataset.hasMedia === 'true') ||
-                    (mediaFilterValue === 'text-only' && msg.dataset.hasMedia === 'false');
+                    (mediaFilterValue === 'with-media' && msg.media_urls.length > 0) ||
+                    (mediaFilterValue === 'text-only' && msg.media_urls.length === 0);
                 
                 return channelMatch && searchMatch && mediaMatch;
             }});
             
+            // Sort messages
             filteredMessages.sort((a, b) => {{
-                if (sortBy === 'newest') return new Date(b.dataset.date) - new Date(a.dataset.date);
-                if (sortBy === 'oldest') return new Date(a.dataset.date) - new Date(b.dataset.date);
-                if (sortBy === 'channel') return a.dataset.channel.localeCompare(b.dataset.channel);
+                if (sortBy === 'newest') return new Date(b.timestamp) - new Date(a.timestamp);
+                if (sortBy === 'oldest') return new Date(a.timestamp) - new Date(b.timestamp);
+                if (sortBy === 'channel') return a.channel.localeCompare(b.channel);
+                if (sortBy === 'reactions') return b.reaction_count - a.reaction_count;
                 return 0;
             }});
             
-            messagesList.innerHTML = '';
+            // Reset to first page
+            currentPage = 1;
+            updateDisplay();
+        }}
+        
+        function updateDisplay() {{
+            const totalPages = getTotalPages();
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = Math.min(startIndex + pageSize, filteredMessages.length);
+            const pageMessages = filteredMessages.slice(startIndex, endIndex);
             
-            if (filteredMessages.length === 0) {{
+            // Update pagination info
+            resultsInfo.textContent = `Affichage ${{startIndex + 1}}-${{endIndex}} sur ${{filteredMessages.length}} messages`;
+            pageInfo.textContent = `Page ${{currentPage}} sur ${{totalPages}}`;
+            
+            // Update pagination buttons
+            firstPageBtn.disabled = currentPage === 1;
+            prevPageBtn.disabled = currentPage === 1;
+            nextPageBtn.disabled = currentPage === totalPages;
+            lastPageBtn.disabled = currentPage === totalPages;
+            
+            // Render messages
+            if (pageMessages.length === 0) {{
+                messagesList.style.display = 'none';
                 noResults.style.display = 'block';
             }} else {{
+                messagesList.style.display = 'block';
                 noResults.style.display = 'none';
-                filteredMessages.forEach(msg => messagesList.appendChild(msg));
+                messagesList.innerHTML = pageMessages.map(generateMessageHTML).join('');
             }}
         }}
         
-        searchInput.addEventListener('input', filterAndSortMessages);
-        channelFilter.addEventListener('change', filterAndSortMessages);
-        sortOrder.addEventListener('change', filterAndSortMessages);
-        mediaFilter.addEventListener('change', filterAndSortMessages);
+        function getTotalPages() {{
+            return Math.max(1, Math.ceil(filteredMessages.length / pageSize));
+        }}
         
+        function generateMessageHTML(msg) {{
+            const contentHtml = msg.content && msg.content.trim() ? 
+                `<div class="message-content">"${{msg.content}}"</div>` : '';
+            
+            const mediaHtml = msg.media_urls.length > 0 ? 
+                `<div class="media-grid">${{msg.media_urls.map(generateMediaHTML).join('')}}</div>` : '';
+            
+            return `
+                <div class="message">
+                    <div class="message-header">
+                        <div class="message-info">
+                            <div class="channel-tag">#${{msg.channel}}</div>
+                            <div class="message-date">${{msg.readable_date}}</div>
+                            <div class="reaction-badge">
+                                <span>${{msg.emoji_used}}</span>
+                                <span>${{msg.reaction_count}}</span>
+                            </div>
+                        </div>
+                        <a href="${{msg.jump_url}}" target="_blank" class="jump-link">Ouvrir le message</a>
+                    </div>
+                    ${{contentHtml}}
+                    ${{mediaHtml}}
+                    <div class="message-id">ID: ${{msg.message_id}}</div>
+                </div>
+            `;
+        }}
+        
+        function generateMediaHTML(url) {{
+            // Comprehensive video detection
+            const videoExtensions = /\\.(mp4|mov|webm|avi|mkv|flv|m4v|3gp|wmv|ogv)$/i;
+            const hasVideoExtension = videoExtensions.test(url);
+            const isDiscordAttachment = url.includes('cdn.discordapp.com/attachments/');
+            
+            // Check if Discord attachment might be a video even without clear extension
+            const potentialVideo = isDiscordAttachment && (
+                url.includes('.mp4') || 
+                url.includes('.mov') || 
+                url.includes('.webm') ||
+                url.includes('.avi') ||
+                url.includes('video')
+            );
+            
+            const isVideo = hasVideoExtension || potentialVideo;
+            const badge = isVideo ? 'VIDÉO' : 'IMAGE';
+            
+            console.log('Analyzing media:', {{
+                url: url,
+                hasVideoExtension: hasVideoExtension,
+                isDiscordAttachment: isDiscordAttachment,
+                potentialVideo: potentialVideo,
+                finalDecision: isVideo
+            }});
+            
+            if (isVideo) {{
+                return `
+                    <div class="media-item">
+                        <video controls preload="metadata" style="width: 100%; height: 200px; object-fit: cover;"
+                               onloadstart="console.log('Video loading started:', this.src)"
+                               onloadeddata="console.log('Video data loaded:', this.src)"
+                               onerror="console.error('Video failed to load:', this.src); this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <source src="${{url}}" type="video/mp4">
+                            <source src="${{url}}" type="video/webm">
+                            <source src="${{url}}" type="video/quicktime">
+                            <source src="${{url}}" type="video/x-msvideo">
+                            Votre navigateur ne supporte pas la balise vidéo.
+                        </video>
+                        <div style="display: none; padding: 10px; text-align: center; background: #f0f0f0;">
+                            <p>⚠️ Erreur de chargement de la vidéo</p>
+                            <a href="${{url}}" target="_blank" style="color: #4a90e2;">Ouvrir dans un nouvel onglet</a>
+                        </div>
+                        <div class="media-badge">${{badge}}</div>
+                    </div>
+                `;
+            }} else {{
+                return `
+                    <div class="media-item">
+                        <img src="${{url}}" alt="Media" onclick="openModal(this.src)" 
+                             onload="console.log('Image loaded:', this.src)"
+                             onerror="console.error('Image failed to load:', this.src); this.parentElement.style.display='none'"
+                             style="width: 100%; height: 200px; object-fit: cover; cursor: pointer;">
+                        <div class="media-badge">${{badge}}</div>
+                    </div>
+                `;
+            }}
+        }}
+        
+        // Modal functions
         function openModal(src) {{
             document.getElementById('imageModal').style.display = 'block';
             document.getElementById('modalImage').src = src;
@@ -425,78 +707,9 @@ def _generate_html_template(emoji_display: str, total_messages: int, channels: L
             const modal = document.getElementById('imageModal');
             if (event.target == modal) closeModal();
         }}
+        
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', loadData);
     </script>
 </body>
 </html>"""
-
-def _generate_message_html(hit: dict) -> str:
-    """Generate HTML for a single message."""
-    content_html = ""
-    if hit['content'] and hit['content'].strip():
-        content_html = f'''
-        <div class="message-content">
-            "{hit['content']}"
-        </div>
-        '''
-    
-    media_html = ""
-    if hit['media_urls']:
-        media_items = []
-        for url in hit['media_urls']:
-            if not url or not url.strip():
-                continue
-                
-            is_video = any(ext in url.lower() for ext in ['.mp4', '.mov', '.webm'])
-            badge = '🎥' if is_video else '🖼️'
-            
-            if is_video:
-                media_item = f'''
-                <div class="media-item">
-                    <video controls style="width: 100%; height: 120px; object-fit: cover;" preload="metadata">
-                        <source src="{url}" type="video/mp4">
-                        <source src="{url}" type="video/webm">
-                        <source src="{url}" type="video/quicktime">
-                        Your browser does not support the video tag.
-                    </video>
-                    <div class="media-badge">{badge}</div>
-                </div>
-                '''
-            else:
-                media_item = f'''
-                <div class="media-item">
-                    <img src="{url}" alt="Media" onclick="openModal(this.src)" 
-                         onerror="this.parentElement.style.display='none'" 
-                         style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
-                    <div class="media-badge">{badge}</div>
-                </div>
-                '''
-            media_items.append(media_item)
-        
-        if media_items:
-            media_html = f'''
-            <div class="media-grid">
-                {''.join(media_items)}
-            </div>
-            '''
-    
-    return f'''
-    <div class="message-item" data-channel="{hit['channel']}" data-date="{hit['readable_date']}" 
-         data-content="{hit['content']}" data-has-media="{'true' if hit['media_urls'] else 'false'}">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#{hit['channel']}</div>
-                <div class="message-date">📅 {hit['readable_date']}</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">{hit['emoji_used']}</span>
-                    <span>{hit['reaction_count']}</span>
-                </div>
-            </div>
-            <a href="{hit['jump_url']}" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        {content_html}
-        {media_html}
-        
-        <div class="message-id">ID: {hit['message_id']}</div>
-    </div>
-    '''

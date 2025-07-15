@@ -5,7 +5,7 @@ import discord
 from tqdm import tqdm
 from typing import Set, List, Tuple
 
-from config import CUTOFF, BATCH_SIZE, RATE_LIMIT_DELAY, EMOJIS, TARGET_USER_ID
+import config
 from utils.message_processor import process_message_batch
 from utils.progress import save_progress
 
@@ -30,7 +30,7 @@ async def scan_channel(channel: discord.TextChannel, semaphore: asyncio.Semaphor
 async def _channel_has_messages(channel: discord.TextChannel) -> bool:
     """Quick check if channel has any messages in timeframe."""
     try:
-        async for _ in channel.history(limit=1, oldest_first=True, after=CUTOFF):
+        async for _ in channel.history(limit=1, oldest_first=True, after=config.CUTOFF):
             return True
         return False
     except (discord.Forbidden, discord.HTTPException):
@@ -45,35 +45,40 @@ async def _process_channel_messages(channel: discord.TextChannel, processed_chan
     batch_count = 0
     
     print(f"🔍 Starting scan: {channel.guild.name}/#{channel.name}")
+    print(f"    ⚙️  Using batch size: {config.BATCH_SIZE}")
     
     try:
-        async for msg in channel.history(limit=None, oldest_first=True, after=CUTOFF):
+        # Process ALL messages in batches to show proper progress
+        async for msg in channel.history(limit=None, oldest_first=True, after=config.CUTOFF):
             batch.append(msg)
             scanned += 1
             
             # Process batch when full
-            if len(batch) >= BATCH_SIZE:
+            if len(batch) >= config.BATCH_SIZE:
                 batch_count += 1
+                print(f"    📦 Processing batch {batch_count}: {len(batch)} messages (target: {config.BATCH_SIZE})")
                 batch_hits = await _process_batch(batch, batch_count, scanned, channel.name)
                 found += len(batch_hits)
                 all_hits.extend(batch_hits)
                 batch.clear()
                 
                 # Rate limiting and progress saving
-                await asyncio.sleep(RATE_LIMIT_DELAY)
+                await asyncio.sleep(config.RATE_LIMIT_DELAY)
                 if batch_count % 10 == 0:
                     save_progress(all_hits, processed_channels)
-                    print(f"    💾 Progress saved (Total: {scanned:,} scanned, {found} found)")
+                    print(f"    💾 Progress checkpoint: {scanned:,} scanned, {found} found so far")
         
         # Process remaining messages
         if batch:
             batch_count += 1
+            print(f"    📦 Processing final batch {batch_count}: {len(batch)} messages (remaining)")
             batch_hits = await _process_batch(batch, batch_count, scanned, channel.name, is_final=True)
             found += len(batch_hits)
             all_hits.extend(batch_hits)
         
         processed_channels.add(channel.id)
-        print(f"✅ {channel.guild.name}/#{channel.name}: COMPLETE - {scanned:,} messages, {found} matches")
+        print(f"🎉 {channel.guild.name}/#{channel.name}: COMPLETE!")
+        print(f"    📊 Scanned: {scanned:,} messages | Found: {found} matches")
         print()
         
     except discord.Forbidden:
@@ -91,11 +96,15 @@ async def _process_batch(batch: List[discord.Message], batch_count: int, total_s
     with tqdm(
         total=len(batch),
         unit="msg",
-        desc=f"  {batch_type} ({start_msg}-{total_scanned})",
+        desc=f"  📨 {batch_type} ({start_msg:,}-{total_scanned:,})",
         leave=False,
-        ncols=80
+        ncols=90,
+        bar_format='{desc}: {percentage:3.0f}%|{bar}| {n_fmt}/{total_fmt} {unit} {postfix}'
     ) as progress_bar:
-        hits = await process_message_batch(batch, EMOJIS, TARGET_USER_ID, channel_name, progress_bar)
+        hits = await process_message_batch(batch, config.EMOJIS, None, channel_name, progress_bar)
     
-    print(f"    ✓ {batch_type}: {len(batch)} messages → {len(hits)} matches")
+    if hits:
+        print(f"    ✅ {batch_type}: {len(batch):,} messages → {len(hits)} matches found!")
+    else:
+        print(f"    ⏭️  {batch_type}: {len(batch):,} messages → no matches")
     return hits

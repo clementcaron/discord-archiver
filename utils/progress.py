@@ -5,7 +5,7 @@ import os
 import datetime as dt
 from typing import Set, List, Tuple
 
-from config import RESUME_FILE
+import config
 
 def save_progress(hits: List[Tuple], processed_channels: Set[int]) -> None:
     """Save current progress to resume if interrupted."""
@@ -14,13 +14,13 @@ def save_progress(hits: List[Tuple], processed_channels: Set[int]) -> None:
         "processed_channels": list(processed_channels),
         "timestamp": dt.datetime.now().isoformat()
     }
-    with open(RESUME_FILE, "w", encoding="utf-8") as f:
+    with open(config.RESUME_FILE, "w", encoding="utf-8") as f:
         json.dump(progress, f, indent=2)
 
 def load_progress() -> Tuple[List[Tuple], Set[int], bool]:
     """Load previous progress if available. Returns (hits, processed_channels, was_loaded)."""
     try:
-        with open(RESUME_FILE, "r", encoding="utf-8") as f:
+        with open(config.RESUME_FILE, "r", encoding="utf-8") as f:
             progress = json.load(f)
         
         hits = progress.get("hits", [])
@@ -39,6 +39,6 @@ def load_progress() -> Tuple[List[Tuple], Set[int], bool]:
 def cleanup_progress() -> None:
     """Remove progress file after successful completion."""
     try:
-        os.remove(RESUME_FILE)
+        os.remove(config.RESUME_FILE)
     except FileNotFoundError:
         pass

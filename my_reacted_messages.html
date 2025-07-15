@@ -3,201 +3,242 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Discord Reacted Messages (🤣, 😆)</title>
+    <title>Messages Discord Potentiellement Drôles</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
+            background: #f5f5f5;
             color: #333;
+            line-height: 1.4;
         }
         
-        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
         
         .header {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 30px;
-            margin-bottom: 30px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
             text-align: center;
         }
         
         .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: #2c3e50;
         }
         
-        .controls {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            padding: 20px;
+        .header p { color: #666; font-size: 14px; }
+        
+        .toolbar {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
             margin-bottom: 20px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         }
         
-        .filter-group {
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .filter-item {
             display: flex;
-            gap: 15px;
-            align-items: center;
-            flex-wrap: wrap;
+            flex-direction: column;
+            gap: 4px;
         }
         
-        .filter-group label { font-weight: 600; color: #555; }
+        .filter-item label {
+            font-weight: 600;
+            font-size: 12px;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
         
-        .filter-group input, .filter-group select {
-            padding: 10px 15px;
-            border: 2px solid #e1e5e9;
-            border-radius: 10px;
+        .filter-item input, .filter-item select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
             font-size: 14px;
-            transition: all 0.3s ease;
+            background: white;
         }
         
-        .filter-group input:focus, .filter-group select:focus {
+        .filter-item input:focus, .filter-item select:focus {
             outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: #4a90e2;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid #eee;
+        }
+        
+        .pagination-info { font-size: 14px; color: #666; }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .pagination-controls button {
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .pagination-controls button:hover:not(:disabled) {
+            background: #f0f0f0;
+        }
+        
+        .pagination-controls button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
         
         .messages-container {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
         }
         
-        .message-item {
+        .message {
             padding: 20px;
             border-bottom: 1px solid #f0f0f0;
-            transition: all 0.3s ease;
         }
         
-        .message-item:hover { background: rgba(102, 126, 234, 0.05); }
-        .message-item:last-child { border-bottom: none; }
+        .message:last-child { border-bottom: none; }
         
         .message-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            margin-bottom: 15px;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 16px;
         }
         
-        .message-meta {
+        .message-info {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
+            flex-wrap: wrap;
         }
         
-        .message-channel {
-            display: inline-block;
-            background: #667eea;
+        .channel-tag {
+            background: #4a90e2;
             color: white;
-            padding: 4px 12px;
-            border-radius: 20px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .message-date {
+            color: #888;
+            font-size: 12px;
+        }
+        
+        .reaction-badge {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+        
+        .jump-link {
+            background: #28a745;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
             font-size: 12px;
             font-weight: 600;
         }
         
-        .message-date { color: #666; font-size: 14px; }
+        .jump-link:hover {
+            background: #218838;
+        }
         
         .message-content {
-            background: rgba(102, 126, 234, 0.08);
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 15px;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            border-left: 3px solid #4a90e2;
             font-style: italic;
-            border-left: 3px solid #667eea;
+            white-space: pre-wrap;
         }
-        
-        .reaction-info {
-            display: inline-flex;
-            align-items: center;
-            background: rgba(102, 126, 234, 0.1);
-            padding: 4px 8px;
-            border-radius: 15px;
-            font-size: 12px;
-            margin-left: 10px;
-        }
-        
-        .reaction-emoji { margin-right: 4px; }
         
         .media-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 10px;
-            margin-bottom: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 12px;
+            margin-bottom: 12px;
         }
         
         .media-item {
             position: relative;
-            border-radius: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
             overflow: hidden;
-            background: #f5f5f5;
         }
         
-        .media-item img, .media-item video {
+        .media-item img {
             width: 100%;
-            height: 120px;
+            height: 200px;
             object-fit: cover;
-            transition: transform 0.3s ease;
-            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.2s;
         }
         
-        .media-item img { cursor: pointer; }
-        .media-item img:hover { transform: scale(1.05); }
-        .media-item video:hover { transform: scale(1.02); }
+        .media-item img:hover {
+            opacity: 0.9;
+        }
+        
+        .media-item video {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
         
         .media-badge {
             position: absolute;
-            top: 5px;
-            right: 5px;
-            background: rgba(0, 0, 0, 0.7);
+            top: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.7);
             color: white;
             padding: 2px 6px;
-            border-radius: 10px;
+            border-radius: 2px;
             font-size: 10px;
         }
         
-        .jump-button {
-            background: linear-gradient(45deg, #667eea, #764ba2);
-            color: white;
-            padding: 12px 24px;
-            border: none;
-            border-radius: 25px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: inline-block;
-        }
-        
-        .jump-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
-        
-        .no-results {
-            text-align: center;
-            padding: 60px;
-            color: #666;
-            font-size: 18px;
-        }
-        
-        .emoji { font-size: 1.5em; margin: 0 10px; }
-        
         .message-id {
             color: #999;
-            font-size: 11px;
+            font-size: 10px;
             font-family: 'Courier New', monospace;
+        }
+        
+        .loading, .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #666;
         }
         
         .modal {
@@ -208,646 +249,104 @@
             top: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(0, 0, 0, 0.9);
+            background: rgba(0,0,0,0.9);
         }
         
         .modal-content {
             margin: auto;
             display: block;
-            width: 80%;
-            max-width: 700px;
-            max-height: 80%;
+            max-width: 90%;
+            max-height: 90%;
             object-fit: contain;
         }
         
         .close {
             position: absolute;
-            top: 15px;
-            right: 35px;
-            color: #f1f1f1;
-            font-size: 40px;
-            font-weight: bold;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 30px;
             cursor: pointer;
         }
         
         @media (max-width: 768px) {
-            .message-header { flex-direction: column; align-items: flex-start; gap: 10px; }
-            .filter-group { flex-direction: column; align-items: stretch; }
-            .header h1 { font-size: 2em; }
-            .media-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+            .container { padding: 10px; }
+            .filters { grid-template-columns: 1fr; }
+            .message-header { flex-direction: column; align-items: flex-start; }
+            .media-grid { grid-template-columns: 1fr; }
+            .pagination { flex-direction: column; gap: 12px; }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1><span class="emoji">🤣, 😆</span> My Discord Reactions <span class="emoji">🤣, 😆</span></h1>
-            <p>18 messages I reacted to with 🤣, 😆</p>
+            <h1>Messages Discord Potentiellement Drôles</h1>
+            <p>304 messages au total trouvés</p>
         </div>
         
-        <div class="controls">
-            <div class="filter-group">
-                <label for="search">🔍 Search:</label>
-                <input type="text" id="search" placeholder="Search by channel, date, or content...">
+        <div class="toolbar">
+            <div class="filters">
+                <div class="filter-item">
+                    <label>Recherche</label>
+                    <input type="text" id="search" placeholder="Rechercher contenu, salon, ou date...">
+                </div>
                 
-                <label for="channel-filter">📁 Channel:</label>
-                <select id="channel-filter">
-                    <option value="">All Channels</option>
-                    <option value="⚡┃général">⚡┃général</option>
-                </select>
+                <div class="filter-item">
+                    <label>Salon</label>
+                    <select id="channel-filter">
+                        <option value="">Tous les salons</option>
+                        <option value="⚡┃général">⚡┃général</option>
+                    </select>
+                </div>
                 
-                <label for="sort-order">📅 Sort:</label>
-                <select id="sort-order">
-                    <option value="newest">Newest First</option>
-                    <option value="oldest">Oldest First</option>
-                    <option value="channel">By Channel</option>
-                </select>
+                <div class="filter-item">
+                    <label>Trier par</label>
+                    <select id="sort-order">
+                        <option value="newest">Plus récent d'abord</option>
+                        <option value="oldest">Plus ancien d'abord</option>
+                        <option value="channel">Par salon</option>
+                        <option value="reactions">Par nombre de réactions</option>
+                    </select>
+                </div>
                 
-                <label for="media-filter">🖼️ Media:</label>
-                <select id="media-filter">
-                    <option value="">All Messages</option>
-                    <option value="with-media">With Media Only</option>
-                    <option value="text-only">Text Only</option>
-                </select>
+                <div class="filter-item">
+                    <label>Filtre média</label>
+                    <select id="media-filter">
+                        <option value="">Tous les messages</option>
+                        <option value="with-media">Avec médias seulement</option>
+                        <option value="text-only">Texte seulement</option>
+                    </select>
+                </div>
+                
+                <div class="filter-item">
+                    <label>Par page</label>
+                    <select id="page-size">
+                        <option value="25">25</option>
+                        <option value="50" selected>50</option>
+                        <option value="100">100</option>
+                        <option value="200">200</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="pagination">
+                <div id="results-info">Chargement...</div>
+                <div class="pagination-controls">
+                    <button id="first-page" disabled>Premier</button>
+                    <button id="prev-page" disabled>Précédent</button>
+                    <span id="page-info">Page 1 sur 1</span>
+                    <button id="next-page" disabled>Suivant</button>
+                    <button id="last-page" disabled>Dernier</button>
+                </div>
             </div>
         </div>
         
         <div class="messages-container">
-            <div id="messages-list">
-                
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-07-14 22:20" 
-         data-content="" data-has-media="true">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-07-14 22:20</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>4</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1394443583615930419" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        
-            <div class="media-grid">
-                
-                <div class="media-item">
-                    <video controls style="width: 100%; height: 120px; object-fit: cover;" preload="metadata">
-                        <source src="https://cdn.discordapp.com/attachments/343703095609524245/1394443583469256734/IMG_5975.mov?ex=68777d09&is=68762b89&hm=6f96cf0b5f1b4a7724b6d7fad695414d2af1b65d3e348924b78751715578b9de&" type="video/mp4">
-                        <source src="https://cdn.discordapp.com/attachments/343703095609524245/1394443583469256734/IMG_5975.mov?ex=68777d09&is=68762b89&hm=6f96cf0b5f1b4a7724b6d7fad695414d2af1b65d3e348924b78751715578b9de&" type="video/webm">
-                        <source src="https://cdn.discordapp.com/attachments/343703095609524245/1394443583469256734/IMG_5975.mov?ex=68777d09&is=68762b89&hm=6f96cf0b5f1b4a7724b6d7fad695414d2af1b65d3e348924b78751715578b9de&" type="video/quicktime">
-                        Your browser does not support the video tag.
-                    </video>
-                    <div class="media-badge">🎥</div>
-                </div>
-                
-            </div>
-            
-        
-        <div class="message-id">ID: 1394443583615930419</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-07-14 22:17" 
-         data-content="" data-has-media="true">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-07-14 22:17</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>1</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1394442731706646662" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        
-            <div class="media-grid">
-                
-                <div class="media-item">
-                    <img src="https://cdn.discordapp.com/attachments/343703095609524245/1394442731870228541/Penis-de-table-Nouvelle-edition-Tome-1.png?ex=68777c3e&is=68762abe&hm=0426f81aae9abebfc0d1520d91df6b2bcf962c1f918a356a2c7158688b692eff&" alt="Media" onclick="openModal(this.src)" 
-                         onerror="this.parentElement.style.display='none'" 
-                         style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
-                    <div class="media-badge">🖼️</div>
-                </div>
-                
-            </div>
-            
-        
-        <div class="message-id">ID: 1394442731706646662</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-07-14 21:07" 
-         data-content="https://fixvx.com/thexfilesj/status/1944829558324146331" data-has-media="true">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-07-14 21:07</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>1</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1394425080716591124" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        <div class="message-content">
-            "https://fixvx.com/thexfilesj/status/1944829558324146331"
-        </div>
-        
-        
-            <div class="media-grid">
-                
-                <div class="media-item">
-                    <img src="https://vxtwitter.com/tvid/amplify_video/1944829547431460865/vid/avc1/576x788/v6uwelI4sr0Jv-rQ" alt="Media" onclick="openModal(this.src)" 
-                         onerror="this.parentElement.style.display='none'" 
-                         style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
-                    <div class="media-badge">🖼️</div>
-                </div>
-                
-                <div class="media-item">
-                    <img src="https://pbs.twimg.com/amplify_video_thumb/1944829547431460865/img/9apZ1X7BOzqlMD3J.jpg" alt="Media" onclick="openModal(this.src)" 
-                         onerror="this.parentElement.style.display='none'" 
-                         style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
-                    <div class="media-badge">🖼️</div>
-                </div>
-                
-            </div>
-            
-        
-        <div class="message-id">ID: 1394425080716591124</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-07-14 13:53" 
-         data-content="MDRRRRRRRRR alors" data-has-media="false">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-07-14 13:53</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>1</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1394315959954833558" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        <div class="message-content">
-            "MDRRRRRRRRR alors"
-        </div>
-        
-        
-        
-        <div class="message-id">ID: 1394315959954833558</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-07-14 13:24" 
-         data-content="mais y'a personne de dispo ou quoi là !!!🛑🛑🛑 ARRETEZ DE VOUS BRANLER 😘🍆🍆💦💦 et REMATCH ⚽" data-has-media="false">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-07-14 13:24</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>1</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1394308571016986666" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        <div class="message-content">
-            "mais y'a personne de dispo ou quoi là !!!🛑🛑🛑 ARRETEZ DE VOUS BRANLER 😘🍆🍆💦💦 et REMATCH ⚽"
-        </div>
-        
-        
-        
-        <div class="message-id">ID: 1394308571016986666</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-07-14 12:23" 
-         data-content="bizarre..." data-has-media="false">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-07-14 12:23</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>1</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1394293193670918269" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        <div class="message-content">
-            "bizarre..."
-        </div>
-        
-        
-        
-        <div class="message-id">ID: 1394293193670918269</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-07-14 11:27" 
-         data-content="" data-has-media="true">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-07-14 11:27</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>1</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1394279209807118369" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        
-            <div class="media-grid">
-                
-                <div class="media-item">
-                    <video controls style="width: 100%; height: 120px; object-fit: cover;" preload="metadata">
-                        <source src="https://cdn.discordapp.com/attachments/343703095609524245/1394279209714716772/AQPZVgvbR8KuqgmNb4nel0qhsr5ptipoeECLsfcSaknMmQUCys9D6t0RGQxocPr5tbG6HxLxygM3VQDNauBi5XRdse-idUXD.mp4?ex=68778cb4&is=68763b34&hm=e1d7123e3a9f17a87f093c015757ef6ca645cbc74cd69f17c06c1d7a3b02f7e0&" type="video/mp4">
-                        <source src="https://cdn.discordapp.com/attachments/343703095609524245/1394279209714716772/AQPZVgvbR8KuqgmNb4nel0qhsr5ptipoeECLsfcSaknMmQUCys9D6t0RGQxocPr5tbG6HxLxygM3VQDNauBi5XRdse-idUXD.mp4?ex=68778cb4&is=68763b34&hm=e1d7123e3a9f17a87f093c015757ef6ca645cbc74cd69f17c06c1d7a3b02f7e0&" type="video/webm">
-                        <source src="https://cdn.discordapp.com/attachments/343703095609524245/1394279209714716772/AQPZVgvbR8KuqgmNb4nel0qhsr5ptipoeECLsfcSaknMmQUCys9D6t0RGQxocPr5tbG6HxLxygM3VQDNauBi5XRdse-idUXD.mp4?ex=68778cb4&is=68763b34&hm=e1d7123e3a9f17a87f093c015757ef6ca645cbc74cd69f17c06c1d7a3b02f7e0&" type="video/quicktime">
-                        Your browser does not support the video tag.
-                    </video>
-                    <div class="media-badge">🎥</div>
-                </div>
-                
-            </div>
-            
-        
-        <div class="message-id">ID: 1394279209807118369</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-07-06 20:15" 
-         data-content="" data-has-media="true">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-07-06 20:15</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>1</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1391513020047425627" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        
-            <div class="media-grid">
-                
-                <div class="media-item">
-                    <img src="https://cdn.discordapp.com/attachments/343703095609524245/1391513019665875106/IMG_4297.jpg?ex=68775fbc&is=68760e3c&hm=100a95806c366726a592d6af6cbce67f787046938cbf877b2ce95233f6e3191d&" alt="Media" onclick="openModal(this.src)" 
-                         onerror="this.parentElement.style.display='none'" 
-                         style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
-                    <div class="media-badge">🖼️</div>
-                </div>
-                
-            </div>
-            
-        
-        <div class="message-id">ID: 1391513020047425627</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-07-02 13:03" 
-         data-content="" data-has-media="true">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-07-02 13:03</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>1</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1389954605445681297" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        
-            <div class="media-grid">
-                
-                <div class="media-item">
-                    <img src="https://cdn.discordapp.com/attachments/343703095609524245/1389954605214863390/image.png?ex=6876fa59&is=6875a8d9&hm=0f43330d193a368afa9893bbe4707062d36172b38391bec3d7a5b8155f57790b&" alt="Media" onclick="openModal(this.src)" 
-                         onerror="this.parentElement.style.display='none'" 
-                         style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
-                    <div class="media-badge">🖼️</div>
-                </div>
-                
-            </div>
-            
-        
-        <div class="message-id">ID: 1389954605445681297</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-07-01 16:33" 
-         data-content="" data-has-media="true">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-07-01 16:33</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>1</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1389645122181791796" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        
-            <div class="media-grid">
-                
-                <div class="media-item">
-                    <img src="https://cdn.discordapp.com/attachments/343703095609524245/1389645122018345040/image.png?ex=68772b9f&is=6875da1f&hm=13e4adf2ca49581fe97650b4ba1ad2bf36125f516f49fef2910837aa11f60fcb&" alt="Media" onclick="openModal(this.src)" 
-                         onerror="this.parentElement.style.display='none'" 
-                         style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
-                    <div class="media-badge">🖼️</div>
-                </div>
-                
-            </div>
-            
-        
-        <div class="message-id">ID: 1389645122181791796</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-06-30 12:47" 
-         data-content="mdrrrrrrrr" data-has-media="true">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-06-30 12:47</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>1</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1389225869167431774" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        <div class="message-content">
-            "mdrrrrrrrr"
-        </div>
-        
-        
-            <div class="media-grid">
-                
-                <div class="media-item">
-                    <img src="https://cdn.discordapp.com/attachments/343703095609524245/1389225869108707328/image.png?ex=6876f6a9&is=6875a529&hm=86c983eaefc3a3c96124dcebaea627ea4c7095565cc3bbbf0eb881cbb688170f&" alt="Media" onclick="openModal(this.src)" 
-                         onerror="this.parentElement.style.display='none'" 
-                         style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
-                    <div class="media-badge">🖼️</div>
-                </div>
-                
-            </div>
-            
-        
-        <div class="message-id">ID: 1389225869167431774</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-06-27 07:53" 
-         data-content="NOOOON MORGANEE C'EST LE MAUVAIS TRAJET" data-has-media="true">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-06-27 07:53</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>2</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1388064774218317886" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        <div class="message-content">
-            "NOOOON MORGANEE C'EST LE MAUVAIS TRAJET"
-        </div>
-        
-        
-            <div class="media-grid">
-                
-                <div class="media-item">
-                    <img src="https://cdn.discordapp.com/attachments/343703095609524245/1388064774176247878/5y8nni.png?ex=68775a8f&is=6876090f&hm=58624b8225723dd8b7861492690ee5b5c95845a5ad90949ddc872dcaa00276bd&" alt="Media" onclick="openModal(this.src)" 
-                         onerror="this.parentElement.style.display='none'" 
-                         style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
-                    <div class="media-badge">🖼️</div>
-                </div>
-                
-            </div>
-            
-        
-        <div class="message-id">ID: 1388064774218317886</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-06-26 17:57" 
-         data-content="" data-has-media="true">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-06-26 17:57</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>1</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1387854270791160060" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        
-            <div class="media-grid">
-                
-                <div class="media-item">
-                    <img src="https://cdn.discordapp.com/attachments/343703095609524245/1387854270417731715/image.png?ex=68773f43&is=6875edc3&hm=19b762eed940e668e1ffe421b89f3d2cea620a97a6fb7bc80e1e0ea9ddaf1cbd&" alt="Media" onclick="openModal(this.src)" 
-                         onerror="this.parentElement.style.display='none'" 
-                         style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
-                    <div class="media-badge">🖼️</div>
-                </div>
-                
-            </div>
-            
-        
-        <div class="message-id">ID: 1387854270791160060</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-06-25 13:31" 
-         data-content="ça ferait 104 000€ si c'était de la cocaïne et pas des seins" data-has-media="false">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-06-25 13:31</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">😆</span>
-                    <span>4</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1387424874989092938" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        <div class="message-content">
-            "ça ferait 104 000€ si c'était de la cocaïne et pas des seins"
-        </div>
-        
-        
-        
-        <div class="message-id">ID: 1387424874989092938</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-06-24 16:08" 
-         data-content="https://tenor.com/view/vince-mcmahon-wwe-shocked-surprised-wtf-gif-2370519477114915275" data-has-media="true">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-06-24 16:08</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>1</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1387102093713608735" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        <div class="message-content">
-            "https://tenor.com/view/vince-mcmahon-wwe-shocked-surprised-wtf-gif-2370519477114915275"
-        </div>
-        
-        
-            <div class="media-grid">
-                
-                <div class="media-item">
-                    <video controls style="width: 100%; height: 120px; object-fit: cover;" preload="metadata">
-                        <source src="https://media.tenor.com/IOXG56aUScsAAAPo/vince-mcmahon-wwe.mp4" type="video/mp4">
-                        <source src="https://media.tenor.com/IOXG56aUScsAAAPo/vince-mcmahon-wwe.mp4" type="video/webm">
-                        <source src="https://media.tenor.com/IOXG56aUScsAAAPo/vince-mcmahon-wwe.mp4" type="video/quicktime">
-                        Your browser does not support the video tag.
-                    </video>
-                    <div class="media-badge">🎥</div>
-                </div>
-                
-                <div class="media-item">
-                    <img src="https://media.tenor.com/IOXG56aUScsAAAAe/vince-mcmahon-wwe.png" alt="Media" onclick="openModal(this.src)" 
-                         onerror="this.parentElement.style.display='none'" 
-                         style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
-                    <div class="media-badge">🖼️</div>
-                </div>
-                
-            </div>
-            
-        
-        <div class="message-id">ID: 1387102093713608735</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-06-24 09:40" 
-         data-content="zouze" data-has-media="false">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-06-24 09:40</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>3</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1387004430230229114" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        <div class="message-content">
-            "zouze"
-        </div>
-        
-        
-        
-        <div class="message-id">ID: 1387004430230229114</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-06-24 07:50" 
-         data-content="https://cdn.discordapp.com/attachments/1237186068449591308/1273318489645645927/attachment.gif" data-has-media="true">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-06-24 07:50</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>1</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1386976645638000793" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        <div class="message-content">
-            "https://cdn.discordapp.com/attachments/1237186068449591308/1273318489645645927/attachment.gif"
-        </div>
-        
-        
-            <div class="media-grid">
-                
-                <div class="media-item">
-                    <img src="https://cdn.discordapp.com/attachments/1237186068449591308/1273318489645645927/attachment.gif?ex=68772b81&is=6875da01&hm=fc26fb6d55ba0d5a53abea39b009f4f4bf3297b46f49ae69e866742f0b29c471&" alt="Media" onclick="openModal(this.src)" 
-                         onerror="this.parentElement.style.display='none'" 
-                         style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
-                    <div class="media-badge">🖼️</div>
-                </div>
-                
-            </div>
-            
-        
-        <div class="message-id">ID: 1386976645638000793</div>
-    </div>
-    
-    <div class="message-item" data-channel="⚡┃général" data-date="2025-06-18 19:17" 
-         data-content="Je fais quoi avec ce type là ?" data-has-media="true">
-        <div class="message-header">
-            <div class="message-meta">
-                <div class="message-channel">#⚡┃général</div>
-                <div class="message-date">📅 2025-06-18 19:17</div>
-                <div class="reaction-info">
-                    <span class="reaction-emoji">🤣</span>
-                    <span>1</span>
-                </div>
-            </div>
-            <a href="https://discord.com/channels/343703095609524245/343703095609524245/1384975398772936875" target="_blank" class="jump-button">🔗 Open Message</a>
-        </div>
-        
-        
-        <div class="message-content">
-            "Je fais quoi avec ce type là ?"
-        </div>
-        
-        
-            <div class="media-grid">
-                
-                <div class="media-item">
-                    <img src="https://cdn.discordapp.com/attachments/343703095609524245/1384975398537920603/image.png?ex=6877521a&is=6876009a&hm=ebcb719c28436bfb1e1a9e9a56cf30e7773bca04a744af762e2e205b79a4e99e&" alt="Media" onclick="openModal(this.src)" 
-                         onerror="this.parentElement.style.display='none'" 
-                         style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
-                    <div class="media-badge">🖼️</div>
-                </div>
-                
-            </div>
-            
-        
-        <div class="message-id">ID: 1384975398772936875</div>
-    </div>
-    
-            </div>
+            <div id="loading" class="loading">Chargement des messages...</div>
+            <div id="messages-list" style="display: none;"></div>
             <div id="no-results" class="no-results" style="display: none;">
-                <p>🔍 No messages found matching your filters</p>
+                <p>Aucun message trouvé correspondant à vos filtres</p>
             </div>
         </div>
     </div>
@@ -858,57 +357,256 @@
     </div>
     
     <script>
+        // Embedded data for offline use
+        const DATA = {"messages": [{"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1394443583615930419", "timestamp": "2025-07-14T22:20:00+00:00", "readable_date": "2025-07-14 22:20", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1394443583469256734/IMG_5975.mov?ex=68777d09&is=68762b89&hm=6f96cf0b5f1b4a7724b6d7fad695414d2af1b65d3e348924b78751715578b9de&"], "emoji_used": "🤣", "reaction_count": 4, "message_id": "1394443583615930419"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1394442731706646662", "timestamp": "2025-07-14T22:17:00+00:00", "readable_date": "2025-07-14 22:17", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1394442731870228541/Penis-de-table-Nouvelle-edition-Tome-1.png?ex=68777c3e&is=68762abe&hm=0426f81aae9abebfc0d1520d91df6b2bcf962c1f918a356a2c7158688b692eff&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1394442731706646662"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1394425080716591124", "timestamp": "2025-07-14T21:07:00+00:00", "readable_date": "2025-07-14 21:07", "channel": "⚡┃général", "content": "https://fixvx.com/thexfilesj/status/1944829558324146331", "media_urls": ["https://vxtwitter.com/tvid/amplify_video/1944829547431460865/vid/avc1/576x788/v6uwelI4sr0Jv-rQ", "https://pbs.twimg.com/amplify_video_thumb/1944829547431460865/img/9apZ1X7BOzqlMD3J.jpg"], "emoji_used": "😆", "reaction_count": 2, "message_id": "1394425080716591124"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1394394226980290581", "timestamp": "2025-07-14T19:04:00+00:00", "readable_date": "2025-07-14 19:04", "channel": "⚡┃général", "content": "RIP", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1394394226682368104/image.png?ex=68774f12&is=6875fd92&hm=7a5097f86698514156b8657652444bc654744680c32400c354249148e389ff71&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1394394226980290581"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1394315959954833558", "timestamp": "2025-07-14T13:53:00+00:00", "readable_date": "2025-07-14 13:53", "channel": "⚡┃général", "content": "MDRRRRRRRRR alors", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1394315959954833558"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1394308571016986666", "timestamp": "2025-07-14T13:24:00+00:00", "readable_date": "2025-07-14 13:24", "channel": "⚡┃général", "content": "mais y'a personne de dispo ou quoi là !!!🛑🛑🛑 ARRETEZ DE VOUS BRANLER 😘🍆🍆💦💦 et REMATCH ⚽", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1394308571016986666"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1394293193670918269", "timestamp": "2025-07-14T12:23:00+00:00", "readable_date": "2025-07-14 12:23", "channel": "⚡┃général", "content": "bizarre...", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1394293193670918269"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1394279209807118369", "timestamp": "2025-07-14T11:27:00+00:00", "readable_date": "2025-07-14 11:27", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1394279209714716772/AQPZVgvbR8KuqgmNb4nel0qhsr5ptipoeECLsfcSaknMmQUCys9D6t0RGQxocPr5tbG6HxLxygM3VQDNauBi5XRdse-idUXD.mp4?ex=68778cb4&is=68763b34&hm=e1d7123e3a9f17a87f093c015757ef6ca645cbc74cd69f17c06c1d7a3b02f7e0&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1394279209807118369"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1391513020047425627", "timestamp": "2025-07-06T20:15:00+00:00", "readable_date": "2025-07-06 20:15", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1391513019665875106/IMG_4297.jpg?ex=68775fbc&is=68760e3c&hm=100a95806c366726a592d6af6cbce67f787046938cbf877b2ce95233f6e3191d&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1391513020047425627"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1390384875973902369", "timestamp": "2025-07-03T17:33:00+00:00", "readable_date": "2025-07-03 17:33", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1390384875705733323/Gu7HEXUWUAAeE3n.png?ex=68773992&is=6875e812&hm=e7d7579f090d2202d35ea04c10e227961d3fa40b12c26f8391e16d4190a62ddf&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1390384875973902369"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1389954605445681297", "timestamp": "2025-07-02T13:03:00+00:00", "readable_date": "2025-07-02 13:03", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1389954605214863390/image.png?ex=6877a319&is=68765199&hm=ec285ebf7cea268cf05fc6b5a691dc69b5d4d945cfa1ecda6302f11dff4042dc&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1389954605445681297"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1389645122181791796", "timestamp": "2025-07-01T16:33:00+00:00", "readable_date": "2025-07-01 16:33", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1389645122018345040/image.png?ex=68772b9f&is=6875da1f&hm=13e4adf2ca49581fe97650b4ba1ad2bf36125f516f49fef2910837aa11f60fcb&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1389645122181791796"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1389225869167431774", "timestamp": "2025-06-30T12:47:00+00:00", "readable_date": "2025-06-30 12:47", "channel": "⚡┃général", "content": "mdrrrrrrrr", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1389225869108707328/image.png?ex=68779f69&is=68764de9&hm=fe92fb26bb116f362f9a6bfed9a7c20ba02a8e5c7edd7965158d6b6c6caaedc8&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1389225869167431774"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1388064774218317886", "timestamp": "2025-06-27T07:53:00+00:00", "readable_date": "2025-06-27 07:53", "channel": "⚡┃général", "content": "NOOOON MORGANEE C'EST LE MAUVAIS TRAJET", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1388064774176247878/5y8nni.png?ex=68775a8f&is=6876090f&hm=58624b8225723dd8b7861492690ee5b5c95845a5ad90949ddc872dcaa00276bd&"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1388064774218317886"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1387888635428212857", "timestamp": "2025-06-26T20:13:00+00:00", "readable_date": "2025-06-26 20:13", "channel": "⚡┃général", "content": "https://media.discordapp.net/attachments/343703095609524245/1387854270417731715/image.png?ex=685edb83&is=685d8a03&hm=2837c25df89cc6ef61c97844969ae2cb1d8ba52db0a9b0f203c78d04fee5a1e9&=&format=webp&qual...", "media_urls": ["https://media.discordapp.net/attachments/343703095609524245/1387854270417731715/image.png?ex=68773f43&is=6875edc3&hm=19b762eed940e668e1ffe421b89f3d2cea620a97a6fb7bc80e1e0ea9ddaf1cbd&format=webp&quality=lossless&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1387888635428212857"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1387854270791160060", "timestamp": "2025-06-26T17:57:00+00:00", "readable_date": "2025-06-26 17:57", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1387854270417731715/image.png?ex=68773f43&is=6875edc3&hm=19b762eed940e668e1ffe421b89f3d2cea620a97a6fb7bc80e1e0ea9ddaf1cbd&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1387854270791160060"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1387424874989092938", "timestamp": "2025-06-25T13:31:00+00:00", "readable_date": "2025-06-25 13:31", "channel": "⚡┃général", "content": "ça ferait 104 000€ si c'était de la cocaïne et pas des seins", "media_urls": [], "emoji_used": "😆", "reaction_count": 4, "message_id": "1387424874989092938"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1387190170411073687", "timestamp": "2025-06-24T21:58:00+00:00", "readable_date": "2025-06-24 21:58", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1387190170033459220/image0.jpg?ex=687777c5&is=68762645&hm=add6ffb6a5c65056887c3398b0cf0912edeb5eb6c4d2d3de04b909a728b5e1ea&"], "emoji_used": "😆", "reaction_count": 2, "message_id": "1387190170411073687"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1387102093713608735", "timestamp": "2025-06-24T16:08:00+00:00", "readable_date": "2025-06-24 16:08", "channel": "⚡┃général", "content": "https://tenor.com/view/vince-mcmahon-wwe-shocked-surprised-wtf-gif-2370519477114915275", "media_urls": ["https://media.tenor.com/IOXG56aUScsAAAPo/vince-mcmahon-wwe.mp4", "https://media.tenor.com/IOXG56aUScsAAAAe/vince-mcmahon-wwe.png"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1387102093713608735"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1387004430230229114", "timestamp": "2025-06-24T09:40:00+00:00", "readable_date": "2025-06-24 09:40", "channel": "⚡┃général", "content": "zouze", "media_urls": [], "emoji_used": "🤣", "reaction_count": 3, "message_id": "1387004430230229114"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1386981753075269684", "timestamp": "2025-06-24T08:10:00+00:00", "readable_date": "2025-06-24 08:10", "channel": "⚡┃général", "content": "il sait que sigis pense à la fiabilité du C4", "media_urls": [], "emoji_used": "😆", "reaction_count": 2, "message_id": "1386981753075269684"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1386976645638000793", "timestamp": "2025-06-24T07:50:00+00:00", "readable_date": "2025-06-24 07:50", "channel": "⚡┃général", "content": "https://cdn.discordapp.com/attachments/1237186068449591308/1273318489645645927/attachment.gif", "media_urls": ["https://cdn.discordapp.com/attachments/1237186068449591308/1273318489645645927/attachment.gif?ex=68772b81&is=6875da01&hm=fc26fb6d55ba0d5a53abea39b009f4f4bf3297b46f49ae69e866742f0b29c471&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1386976645638000793"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1385194946822148139", "timestamp": "2025-06-19T09:50:00+00:00", "readable_date": "2025-06-19 09:50", "channel": "⚡┃général", "content": "je suis en call mdrrrrrrr j'avais pas vu", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1385194946822148139"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1384975398772936875", "timestamp": "2025-06-18T19:17:00+00:00", "readable_date": "2025-06-18 19:17", "channel": "⚡┃général", "content": "Je fais quoi avec ce type là ?", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1384975398537920603/image.png?ex=6877521a&is=6876009a&hm=ebcb719c28436bfb1e1a9e9a56cf30e7773bca04a744af762e2e205b79a4e99e&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1384975398772936875"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1384490312935800922", "timestamp": "2025-06-17T11:10:00+00:00", "readable_date": "2025-06-17 11:10", "channel": "⚡┃général", "content": "https://www.instagram.com/p/DKHcZzGMdRz/?igsh=MWJmanVtdWRwY3QxMA==", "media_urls": ["https://scontent-mia5-1.cdninstagram.com/v/t51.29350-15/500522611_1075581314425189_3568520389076247042_n.heic?stp=dst-jpg_e35_s1080x1080_tt6&_nc_ht=scontent-mia5-1.cdninstagram.com&_nc_cat=101&_nc_oc=Q6cZ2QE-whMQSTas8gSITmVvjT6AuJ7tf2z4pcgFuHAh9MFkhL1yQlEH2fy26kRLBlaIqYQ&_nc_ohc=TP7kJYpWBqsQ7kNvwEVtYJs&_nc_gid=Pwh-3X9utn4nE7UDlrqXDA&edm=APs17CUBAAAA&ccb=7-5&oh=00_AfPI84RdQKshgaoknacVn_FsFJRU3kWxjvOwws_F4EtQHA&oe=6857060C&_nc_sid=10d13b"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1384490312935800922"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1384082654189584465", "timestamp": "2025-06-16T08:10:00+00:00", "readable_date": "2025-06-16 08:10", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1384082653921415198/IMG_4153.png?ex=68775e6b&is=68760ceb&hm=096e4c0c82a23458660867eb05ca0db192cf62545fb9efc525e80b067f07eb45&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1384082654189584465"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1383448900597317633", "timestamp": "2025-06-14T14:12:00+00:00", "readable_date": "2025-06-14 14:12", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1383448900341596170/GtYwp-WXMAApS2s.jpg?ex=6877b331&is=687661b1&hm=efe0afe98c15d45be9a61805add2cd679e72c1e437c8241ab75cd1309217780d&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1383448900597317633"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1382693776333471764", "timestamp": "2025-06-12T12:11:00+00:00", "readable_date": "2025-06-12 12:11", "channel": "⚡┃général", "content": "demain je joue a krunker toute la journée au taffe j'en ai rien a foutre", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1382693776333471764"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1382669243715420200", "timestamp": "2025-06-12T10:33:00+00:00", "readable_date": "2025-06-12 10:33", "channel": "⚡┃général", "content": "Sortez du bus.", "media_urls": [], "emoji_used": "😂", "reaction_count": 1, "message_id": "1382669243715420200"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1382343957136015360", "timestamp": "2025-06-11T13:01:00+00:00", "readable_date": "2025-06-11 13:01", "channel": "⚡┃général", "content": "perso je vais vendre mon caca je pense", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1382343957136015360"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1380548321051152417", "timestamp": "2025-06-06T14:06:00+00:00", "readable_date": "2025-06-06 14:06", "channel": "⚡┃général", "content": "et Blinding Lights en Arabe est 4eme", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1380548321051152417"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1380501177103286354", "timestamp": "2025-06-06T10:58:00+00:00", "readable_date": "2025-06-06 10:58", "channel": "⚡┃général", "content": "Regardez ce neuil défendre sa femme", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1380501177103286354"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1380124864387743797", "timestamp": "2025-06-05T10:03:00+00:00", "readable_date": "2025-06-05 10:03", "channel": "⚡┃général", "content": "IL A TROP LA RAAAAAAGGGGEEEE", "media_urls": [], "emoji_used": "😆", "reaction_count": 2, "message_id": "1380124864387743797"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1379852780650627214", "timestamp": "2025-06-04T16:02:00+00:00", "readable_date": "2025-06-04 16:02", "channel": "⚡┃général", "content": "HAHHAHAHAHHHAHHAHA", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1379852780390449414/IMG_4072.png?ex=6877244b&is=6875d2cb&hm=8f225145148541ed3339e87dd02df5f861d99dd0efd26124971a349b39c45ee3&"], "emoji_used": "😆", "reaction_count": 2, "message_id": "1379852780650627214"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1378091777424359484", "timestamp": "2025-05-30T19:24:00+00:00", "readable_date": "2025-05-30 19:24", "channel": "⚡┃général", "content": "Sigis au fond du bus", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1378091777424359484"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1378030937710919860", "timestamp": "2025-05-30T15:22:00+00:00", "readable_date": "2025-05-30 15:22", "channel": "⚡┃général", "content": "https://youtu.be/iM4aW60H7Ok", "media_urls": ["https://www.youtube.com/embed/iM4aW60H7Ok", "https://i.ytimg.com/vi/iM4aW60H7Ok/sddefault.jpg"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1378030937710919860"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1377922665003745330", "timestamp": "2025-05-30T08:12:00+00:00", "readable_date": "2025-05-30 08:12", "channel": "⚡┃général", "content": "Pourquoi je suis un mec chill", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1377922665003745330"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1377339095772299346", "timestamp": "2025-05-28T17:33:00+00:00", "readable_date": "2025-05-28 17:33", "channel": "⚡┃général", "content": "julien être comme 3.14159265359", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1377339095772299346"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1376698534434177044", "timestamp": "2025-05-26T23:08:00+00:00", "readable_date": "2025-05-26 23:08", "channel": "⚡┃général", "content": "Ma notif a coupé à un jeu de blanc mdrrr", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1376698534434177044"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1376187298290597940", "timestamp": "2025-05-25T13:17:00+00:00", "readable_date": "2025-05-25 13:17", "channel": "⚡┃général", "content": "ahahahhahahah", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1376187298084950186/IMG_3927.png?ex=6877a64c&is=687654cc&hm=95fadd47ff9a74ac3d8a32860fab814b204f26af4e6ab11c16d9fc1a1d35a5bb&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1376187298290597940"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1375871034699546685", "timestamp": "2025-05-24T16:20:00+00:00", "readable_date": "2025-05-24 16:20", "channel": "⚡┃général", "content": "j'ai vendu Julien sur le dark web", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1375871034699546685"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1375781336895324260", "timestamp": "2025-05-24T10:23:00+00:00", "readable_date": "2025-05-24 10:23", "channel": "⚡┃général", "content": "le pmu be like :", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1375781336421236858/bosses-ski-1.png?ex=68777db7&is=68762c37&hm=31722561876a378c49068cb2ec7b7cfc43c63da8995c911af21448b2aebdfc19&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1375781336895324260"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1374102920026656788", "timestamp": "2025-05-19T19:14:00+00:00", "readable_date": "2025-05-19 19:14", "channel": "⚡┃général", "content": "Je t’ai parlé ?", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1374102920026656788"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1372306133804515359", "timestamp": "2025-05-14T20:14:00+00:00", "readable_date": "2025-05-14 20:14", "channel": "⚡┃général", "content": "Enorme énorme cul à mon crous là c'est indécent", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1372306133804515359"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1372245035726278770", "timestamp": "2025-05-14T16:11:00+00:00", "readable_date": "2025-05-14 16:11", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1372245035629936681/FD_YOfVXwAMZqr7.jpg?ex=68772687&is=6875d507&hm=605103457d07188b84d46a9dc91d1b7f78d21506dc8054fcb508b1966b3c05a1&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1372245035726278770"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1372218005424963674", "timestamp": "2025-05-14T14:24:00+00:00", "readable_date": "2025-05-14 14:24", "channel": "⚡┃général", "content": "https://x.com/Mat_wine_2/status/1922334552229400598?t=x7p4EiRvaDsQlMcShgJxuw&s=19", "media_urls": ["https://pbs.twimg.com/media/Gq2BFExXQAIY8Bx.jpg:large"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1372218005424963674"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1371600415967285380", "timestamp": "2025-05-12T21:30:00+00:00", "readable_date": "2025-05-12 21:30", "channel": "⚡┃général", "content": "Clément et Némo sont deux adolescents du collège privé Saint Louis de Chatou. Tous deux issus de familles profondément chrétiennes, ils sont confrontés à la sévérité du monde qui les entoure et à leur...", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1371600415862292610/IMG_1938.png?ex=6877712e&is=68761fae&hm=74271f62f70a2048edd76f4a622b768c6c05ba2b340c0076b7a1e58961b5387a&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1371600415967285380"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1370928217635946668", "timestamp": "2025-05-11T00:59:00+00:00", "readable_date": "2025-05-11 00:59", "channel": "⚡┃général", "content": "https://tenor.com/view/glue-cleanup-cum-cum-janitors-janitors-at-femboy-hooters-cum-floor-gif-19542859", "media_urls": ["https://media.tenor.com/UEu9Zow49asAAAPo/glue-cleanup-cum.mp4", "https://media.tenor.com/UEu9Zow49asAAAAe/glue-cleanup-cum.png"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1370928217635946668"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1370928289883099188", "timestamp": "2025-05-11T00:59:00+00:00", "readable_date": "2025-05-11 00:59", "channel": "⚡┃général", "content": "POV: les employés de Noctibus qui nettoient après mon passage", "media_urls": [], "emoji_used": "🤣", "reaction_count": 3, "message_id": "1370928289883099188"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1369325841221423105", "timestamp": "2025-05-06T14:52:00+00:00", "readable_date": "2025-05-06 14:52", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1369325841170829412/dembele11minutos-dembele-tarde.png?ex=687713d1&is=6875c251&hm=7d5ccedf09524d0f1d0ff38f6cb825f74ce1af5fd5d383feb2cae474dcb654b4&"], "emoji_used": "😆", "reaction_count": 3, "message_id": "1369325841221423105"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1369317087792594986", "timestamp": "2025-05-06T14:17:00+00:00", "readable_date": "2025-05-06 14:17", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1369317087503454208/IMG_3737.png?ex=6877b46a&is=687662ea&hm=016f37be939c42ee0d90ff2ba4401f90698b7293a16197072923cc47e4e32c53&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1369317087792594986"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1368982636634308822", "timestamp": "2025-05-05T16:08:00+00:00", "readable_date": "2025-05-05 16:08", "channel": "⚡┃général", "content": "T'es bien saignante bien grillée sur les bords et bien tendre au milieu chef", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1368982636634308822"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1368215509140770887", "timestamp": "2025-05-03T13:19:00+00:00", "readable_date": "2025-05-03 13:19", "channel": "⚡┃général", "content": "oui oui \n\nooOOOoh bella \n\nje suis actuellement en inde et on m'a vollé mon porte monnaie tu peux me faire un virement pour que je rentre en france il me faut 10000 euros quand je serais en france je t...", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1368215509140770887"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1367994031912652911", "timestamp": "2025-05-02T22:39:00+00:00", "readable_date": "2025-05-02 22:39", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1367994031581433978/Gp2OQNbXoAA1UkT.jpg?ex=68778179&is=68762ff9&hm=53f8eafd278850776a6b432e88b17b0e205e8b5168c0a2fcc6a37e77fb60d601&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1367994031912652911"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1366758908424618068", "timestamp": "2025-04-29T12:51:00+00:00", "readable_date": "2025-04-29 12:51", "channel": "⚡┃général", "content": "il préfère rester debout", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1366758908424618068"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1366395349039579247", "timestamp": "2025-04-28T12:47:00+00:00", "readable_date": "2025-04-28 12:47", "channel": "⚡┃général", "content": "Mdr en Mai je travail que 9 jours", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1366395349039579247"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1363947986471751690", "timestamp": "2025-04-21T18:42:00+00:00", "readable_date": "2025-04-21 18:42", "channel": "⚡┃général", "content": "bonsoir", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1363947986471751690"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1363908465130737724", "timestamp": "2025-04-21T16:05:00+00:00", "readable_date": "2025-04-21 16:05", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1363908464920887476/GpC9WosXEAAAnZy.png?ex=687724fe&is=6875d37e&hm=953bc0f0161ad7b88a4980727c4874a9704decd5274ae72e95d8378d6492852f&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1363908465130737724"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1362043294812733664", "timestamp": "2025-04-16T12:33:00+00:00", "readable_date": "2025-04-16 12:33", "channel": "⚡┃général", "content": "mais faites pas commen eux, monter dans la voiture à l'arrêt", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1362043294812733664"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1361432184224743814", "timestamp": "2025-04-14T20:05:00+00:00", "readable_date": "2025-04-14 20:05", "channel": "⚡┃général", "content": "ahaha don’t kill yourself your so funny", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1361432183960633486/IMG_3622.jpg?ex=68775d46&is=68760bc6&hm=fe3eabdd5f6d186c52a812632372d90538ab2ef4111f213b744adeccb5a9cde9&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1361432184224743814"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1361070369003536642", "timestamp": "2025-04-13T20:07:00+00:00", "readable_date": "2025-04-13 20:07", "channel": "⚡┃général", "content": "Je veux entendre \"VOUS ME LES BRANLEZ CEUX LÀ\" de julien", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1361070369003536642"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1360322365698867362", "timestamp": "2025-04-11T18:35:00+00:00", "readable_date": "2025-04-11 18:35", "channel": "⚡┃général", "content": "reliée à une grosse enceinte", "media_urls": [], "emoji_used": "😆", "reaction_count": 5, "message_id": "1360322365698867362"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1360267386753912853", "timestamp": "2025-04-11T14:56:00+00:00", "readable_date": "2025-04-11 14:56", "channel": "⚡┃général", "content": "Non c quand t'as aml", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1360267386753912853"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1359987429389369365", "timestamp": "2025-04-10T20:24:00+00:00", "readable_date": "2025-04-10 20:24", "channel": "⚡┃général", "content": "https://vxtwitter.com/cameronrma/status/1910005367972462890?s=46&t=QqbFIB0dXRRNGIAYu9Z5BQ", "media_urls": ["https://pbs.twimg.com/media/GoGzwnRWsAEzxMi.jpg"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1359987429389369365"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1356916130475802797", "timestamp": "2025-04-02T09:00:00+00:00", "readable_date": "2025-04-02 09:00", "channel": "⚡┃général", "content": "Est ce que vous préférez le cosmos ou les couilles smooth", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1356916130475802797"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1356716403754799175", "timestamp": "2025-04-01T19:46:00+00:00", "readable_date": "2025-04-01 19:46", "channel": "⚡┃général", "content": "https://vxtwitter.com/rayann_RM/status/1906791990307529140", "media_urls": ["https://vxtwitter.com/tvid/amplify_video/1906791918916218881/vid/avc1/888x488/Gd60tf6CRW33y2Eg", "https://pbs.twimg.com/amplify_video_thumb/1906791918916218881/img/CuGg3NhmT9Cbhzri.jpg"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1356716403754799175"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1356036738476281926", "timestamp": "2025-03-30T22:45:00+00:00", "readable_date": "2025-03-30 22:45", "channel": "⚡┃général", "content": "Boucher auteur de message Sebastien est", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1356036738476281926"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1355677542501060639", "timestamp": "2025-03-29T22:58:00+00:00", "readable_date": "2025-03-29 22:58", "channel": "⚡┃général", "content": "ah mais c'est clément florval", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1355677542501060639"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1355293458171953233", "timestamp": "2025-03-28T21:32:00+00:00", "readable_date": "2025-03-28 21:32", "channel": "⚡┃général", "content": "Nan sah en vrai msk le gars devait avoir 15 16 ans il est venu de nanterre avec son père dans une vieille polo rouge de 2001 peinture qui s'effrite j'avais trop pitié et j'ai quand même pas baissé le ...", "media_urls": [], "emoji_used": "🤣", "reaction_count": 3, "message_id": "1355293458171953233"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1354193860401696890", "timestamp": "2025-03-25T20:42:00+00:00", "readable_date": "2025-03-25 20:42", "channel": "⚡┃général", "content": "2000 ans d'évolution pour ça et je suis très fier", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1354193860401696890"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1354190054477660350", "timestamp": "2025-03-25T20:27:00+00:00", "readable_date": "2025-03-25 20:27", "channel": "⚡┃général", "content": "Author: <@963402189802450984>\nMotionPrompt: $basketball\nCommand: </random:1272485059353640963>\nBackground: from video\nModel: V3-beta\nExplore more features at [viggle ai](https://viggle.ai/)", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1354190054691438833/video.mp4?ex=68776284&is=68761104&hm=b164fdd2e36cd7b904110f2e5dbf7d6ead67a03d8a0c08348d7c94669bcaf691&", "https://cdn.discordapp.com/attachments/343703095609524245/1354190055115325470/image.png?ex=68776284&is=68761104&hm=6dfcebe162b96284bb6db95983fabc87cfdb90ef566fe8a5e15e46b46f641f6b&", "https://cdn.viggle.ai/pub/20241016-135707.jpeg"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1354190054477660350"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1353811408718139534", "timestamp": "2025-03-24T19:23:00+00:00", "readable_date": "2025-03-24 19:23", "channel": "⚡┃général", "content": "https://vxtwitter.com/cactus_chaleur/status/1903637427077419405", "media_urls": ["https://vxtwitter.com/tvid/ext_tw_video/1903637260999782400/pu/vid/avc1/720x720/1AEq2KBa2bhOEw7P", "https://pbs.twimg.com/ext_tw_video_thumb/1903637260999782400/pu/img/aUglpQtDDjIDKuAn.jpg"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1353811408718139534"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1353793672491307091", "timestamp": "2025-03-24T18:12:00+00:00", "readable_date": "2025-03-24 18:12", "channel": "⚡┃général", "content": "https://tenor.com/view/funny-laughing-gif-25689873", "media_urls": ["https://media.tenor.com/NayU_LyNEF0AAAPo/funny-laughing.mp4", "https://media.tenor.com/NayU_LyNEF0AAAAe/funny-laughing.png"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1353793672491307091"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1352758226709385327", "timestamp": "2025-03-21T21:38:00+00:00", "readable_date": "2025-03-21 21:38", "channel": "⚡┃général", "content": "<@228144946211848192> <@259370430601625601> P'tit Neo4J ? il manque 2 personne pour lancer une game", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1352758226709385327"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1352401275999752234", "timestamp": "2025-03-20T21:59:00+00:00", "readable_date": "2025-03-20 21:59", "channel": "⚡┃général", "content": "https://vxtwitter.com/LocalBateman/status/1902193309709431254", "media_urls": ["https://vxtwitter.com/tvid/ext_tw_video/1902124896861167616/pu/vid/avc1/480x588/6n4Vvq-fl9ZvcS2U", "https://pbs.twimg.com/ext_tw_video_thumb/1902124896861167616/pu/img/Ni8qJ4kuyRkCn8L5.jpg"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1352401275999752234"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1352057489973055678", "timestamp": "2025-03-19T23:13:00+00:00", "readable_date": "2025-03-19 23:13", "channel": "⚡┃général", "content": "le livre en question : voyage à copenhague", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1352057489591369728/61ixNZ6c-5L.png?ex=68778969&is=687637e9&hm=67b5590d05bebb0098cee386c6290a4e7bbcee3245a793568b638597d7226deb&"], "emoji_used": "😆", "reaction_count": 2, "message_id": "1352057489973055678"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1351954533336481834", "timestamp": "2025-03-19T16:24:00+00:00", "readable_date": "2025-03-19 16:24", "channel": "⚡┃général", "content": "https://youtu.be/OPOWk6ymDlA?si=GUraDOMppyHptjVf&t=685", "media_urls": ["https://www.youtube.com/embed/OPOWk6ymDlA?start=685", "https://i.ytimg.com/vi/OPOWk6ymDlA/maxresdefault.jpg"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1351954533336481834"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1351546006893760532", "timestamp": "2025-03-18T13:21:00+00:00", "readable_date": "2025-03-18 13:21", "channel": "⚡┃général", "content": "Devoir jouer a Minecraft par ce soleil étincelant et chaleureux alors que je pourrais être dans un parc et baiser des bancs fraichement peints…", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1351546006893760532"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1351214543472296069", "timestamp": "2025-03-17T15:24:00+00:00", "readable_date": "2025-03-17 15:24", "channel": "⚡┃général", "content": "Demande lui si il bande !", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1351214543472296069"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1350648853225017465", "timestamp": "2025-03-16T01:56:00+00:00", "readable_date": "2025-03-16 01:56", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1350648853300248648/CD01B3CB-8233-4673-B2EE-AF6B85D07E3A.mov?ex=6877af84&is=68765e04&hm=f8fbd06f9724d90eaba7d82071f2451e52d7aa82e82e308db4140167ddaba1bf&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1350648853225017465"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1350477328207319050", "timestamp": "2025-03-15T14:34:00+00:00", "readable_date": "2025-03-15 14:34", "channel": "⚡┃général", "content": "https://tenor.com/view/constipation-pooping-shitting-cant-poop-help-gif-26314885", "media_urls": ["https://media.tenor.com/58LgjBaBp4MAAAPo/constipation-pooping.mp4", "https://media.tenor.com/58LgjBaBp4MAAAAe/constipation-pooping.png"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1350477328207319050"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1349508864583798865", "timestamp": "2025-03-12T22:26:00+00:00", "readable_date": "2025-03-12 22:26", "channel": "⚡┃général", "content": "🗣️ 🗣️  eh!! pourquoi c'est une vidéo", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1349508864583798865"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1347555120866529430", "timestamp": "2025-03-07T13:02:00+00:00", "readable_date": "2025-03-07 13:02", "channel": "⚡┃général", "content": "pov : on te demande comment traduire vapeur en anglais", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1347555120866529430"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1347374656889557043", "timestamp": "2025-03-07T01:05:00+00:00", "readable_date": "2025-03-07 01:05", "channel": "⚡┃général", "content": "je crois les reufs qu'il n'est plus disponible sur internet attendez", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1347374656629243954/chihirac.png?ex=6877a3af&is=6876522f&hm=7a3e938bcb51cc55d26bdbdb7be51b054d5f0fa8a19939f2bad09d5c3ae86ee3&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1347374656889557043"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1346835740826271835", "timestamp": "2025-03-05T13:24:00+00:00", "readable_date": "2025-03-05 13:24", "channel": "⚡┃général", "content": "oui, les vitres veines de bite 😭", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1346835740826271835"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1346130710855155755", "timestamp": "2025-03-03T14:42:00+00:00", "readable_date": "2025-03-03 14:42", "channel": "⚡┃général", "content": "J'avais croisé celui de la prof de maths de 1e année j'avais été terrorisée", "media_urls": [], "emoji_used": "😆", "reaction_count": 2, "message_id": "1346130710855155755"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1346065323887038497", "timestamp": "2025-03-03T10:23:00+00:00", "readable_date": "2025-03-03 10:23", "channel": "⚡┃général", "content": "Ce soir on baise tous ensemble pour fêter ça !!!", "media_urls": [], "emoji_used": "😆", "reaction_count": 3, "message_id": "1346065323887038497"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1345035789419024417", "timestamp": "2025-02-28T14:12:00+00:00", "readable_date": "2025-02-28 14:12", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1345035789393989714/Snapchat-1439210107.jpg?ex=6877b331&is=687661b1&hm=6f6cd262ffb6bfa7a6cc87eb49a3bb1892f9373be4fde7373dfae64752c532d2&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1345035789419024417"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1344781895736623220", "timestamp": "2025-02-27T21:23:00+00:00", "readable_date": "2025-02-27 21:23", "channel": "⚡┃général", "content": "Natalie Podman", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1344781895736623220"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1343719273725558865", "timestamp": "2025-02-24T23:00:00+00:00", "readable_date": "2025-02-24 23:00", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1343719273532755998/IMG_3198.jpg?ex=68778657&is=687634d7&hm=54195e9368b7ce56130c751e0cb09a44b53b772fbe3e0651b2fe3cbab20b9607&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1343719273725558865"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1342600861469376585", "timestamp": "2025-02-21T20:56:00+00:00", "readable_date": "2025-02-21 20:56", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1342600860936441916/image.png?ex=6877693d&is=687617bd&hm=544302e12a266270f306b43c51fdc0af24a36feaacd7910b6a571e4271a2c602&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1342600861469376585"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1341767453683875891", "timestamp": "2025-02-19T13:44:00+00:00", "readable_date": "2025-02-19 13:44", "channel": "⚡┃général", "content": "Le mouton plutôt", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1341767453683875891"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1340655868622012446", "timestamp": "2025-02-16T12:07:00+00:00", "readable_date": "2025-02-16 12:07", "channel": "⚡┃général", "content": "https://tenor.com/view/school-sink-warhammer-vermintide-jump-gif-21343781", "media_urls": ["https://media.tenor.com/pnY4UVzeixUAAAPo/school-sink.mp4", "https://media.tenor.com/pnY4UVzeixUAAAAe/school-sink.png"], "emoji_used": "🤣", "reaction_count": 3, "message_id": "1340655868622012446"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1340459258956877856", "timestamp": "2025-02-15T23:06:00+00:00", "readable_date": "2025-02-15 23:06", "channel": "⚡┃général", "content": "<@228144946211848192> t'es trop drôle dans le VLOG", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1340459258956877856"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1340368033297727533", "timestamp": "2025-02-15T17:04:00+00:00", "readable_date": "2025-02-15 17:04", "channel": "⚡┃général", "content": "Super drôle", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1340368033297727533"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1340018297646616677", "timestamp": "2025-02-14T17:54:00+00:00", "readable_date": "2025-02-14 17:54", "channel": "⚡┃général", "content": "https://open.spotify.com/track/2ybL8Dy1tXxmiRWpFueKqg?si=d06ae139ffda4d2e\nun jazz oriental bien kahwa bien 3arbi bien falafel bien hummous bien makrout bien zitoune <@228144946211848192> <@62531686649...", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1340018297646616677"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1336773723906113668", "timestamp": "2025-02-05T19:01:00+00:00", "readable_date": "2025-02-05 19:01", "channel": "⚡┃général", "content": "https://vxtwitter.com/ShitpostRock/status/1887081985799311643", "media_urls": ["https://vxtwitter.com/tvid/ext_tw_video/1886984940606103552/pu/vid/avc1/480x348/-mh2SdcZs0eB2gks", "https://pbs.twimg.com/ext_tw_video_thumb/1886984940606103552/pu/img/p_Lq4UJMbD7Cs1CT.jpg"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1336773723906113668"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1336669725446373427", "timestamp": "2025-02-05T12:08:00+00:00", "readable_date": "2025-02-05 12:08", "channel": "⚡┃général", "content": "\"L'INFLUENCE EST ROBOTIQUE 🔥🔥🔥🔥🔥🔥\" mdrrrrrrrr", "media_urls": [], "emoji_used": "😆", "reaction_count": 2, "message_id": "1336669725446373427"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1336103393956986901", "timestamp": "2025-02-03T22:37:00+00:00", "readable_date": "2025-02-03 22:37", "channel": "⚡┃général", "content": "https://x.com/ActuL1_/status/1886543097456214082?s=19", "media_urls": ["https://pbs.twimg.com/ext_tw_video_thumb/1886540989768011777/pu/img/BVKp6hRes7Usbkkn.jpg:large"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1336103393956986901"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1333862294291222600", "timestamp": "2025-01-28T18:12:00+00:00", "readable_date": "2025-01-28 18:12", "channel": "⚡┃général", "content": "ahahahhahahah", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1333862294265925686/IMG_2922.png?ex=687742d0&is=6875f150&hm=c22c5998e0344a06a6b5a73d0c4938f5e4e8e9d2e0a2e42c639954e0d7b2e2d8&"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1333862294291222600"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1333577590207676478", "timestamp": "2025-01-27T23:21:00+00:00", "readable_date": "2025-01-27 23:21", "channel": "⚡┃général", "content": "Ah t'es chrétien ? Vas-y parle latin", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1333577590207676478"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1333577099713187861", "timestamp": "2025-01-27T23:19:00+00:00", "readable_date": "2025-01-27 23:19", "channel": "⚡┃général", "content": "https://cdn.discordapp.com/attachments/722796336641998861/938102821247664148/caption-31.gif", "media_urls": ["https://cdn.discordapp.com/attachments/722796336641998861/938102821247664148/caption-31.gif?ex=68772515&is=6875d395&hm=bf9e4ac237c1a2d22dbe23f905be7fc330eee82963ff3e2ba3e578a00c306a25&"], "emoji_used": "😆", "reaction_count": 3, "message_id": "1333577099713187861"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1333047083325984832", "timestamp": "2025-01-26T12:13:00+00:00", "readable_date": "2025-01-26 12:13", "channel": "⚡┃général", "content": "Le grand sex", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1333047083325984832"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1332863272138833990", "timestamp": "2025-01-26T00:02:00+00:00", "readable_date": "2025-01-26 00:02", "channel": "⚡┃général", "content": "https://youtu.be/XBxIAkWJrv8", "media_urls": ["https://www.youtube.com/embed/XBxIAkWJrv8", "https://i.ytimg.com/vi/XBxIAkWJrv8/maxresdefault.jpg"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1332863272138833990"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1332474106045534328", "timestamp": "2025-01-24T22:16:00+00:00", "readable_date": "2025-01-24 22:16", "channel": "⚡┃général", "content": "https://x.com/HumansNoContext/status/1882795498735607919", "media_urls": ["https://pbs.twimg.com/media/GiEIhv4WYAAIYeW.jpg:large"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1332474106045534328"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1331677041812312156", "timestamp": "2025-01-22T17:29:00+00:00", "readable_date": "2025-01-22 17:29", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1331677041069785158/Screenshot_20250122_182857_Calendar.jpg?ex=687738a3&is=6875e723&hm=f1004a16e752bce5b19f5bc4cb352baa82e784d30cba3bf4bf38a010c93b305e&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1331677041812312156"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1331270406874595348", "timestamp": "2025-01-21T14:33:00+00:00", "readable_date": "2025-01-21 14:33", "channel": "⚡┃général", "content": "le saxo à l’envers", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1331270406874595348"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1331260245091025006", "timestamp": "2025-01-21T13:52:00+00:00", "readable_date": "2025-01-21 13:52", "channel": "⚡┃général", "content": "non", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1331260245091025006"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1331213772324601948", "timestamp": "2025-01-21T10:48:00+00:00", "readable_date": "2025-01-21 10:48", "channel": "⚡┃général", "content": "je mange sardine sur pain", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1331213772324601948"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1330211526941868072", "timestamp": "2025-01-18T16:25:00+00:00", "readable_date": "2025-01-18 16:25", "channel": "⚡┃général", "content": "https://x.com/tasteoftangerin/status/1880242890846372294?s=46&t=QqbFIB0dXRRNGIAYu9Z5BQ", "media_urls": ["https://pbs.twimg.com/media/Ghf28CXWkAAClru.jpg:large"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1330211526941868072"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1328867329093664769", "timestamp": "2025-01-14T23:24:00+00:00", "readable_date": "2025-01-14 23:24", "channel": "⚡┃général", "content": "https://x.com/leonormilfancc/status/1878915177074356507?s=46&t=QqbFIB0dXRRNGIAYu9Z5BQ", "media_urls": ["https://pbs.twimg.com/media/GhM_SHdWgAEOFXd.jpg:large"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1328867329093664769"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1328701482974838884", "timestamp": "2025-01-14T12:25:00+00:00", "readable_date": "2025-01-14 12:25", "channel": "⚡┃général", "content": "Après Dimitri passe plus de temps afk que présent 😂", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1328701482974838884"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1327732008687894539", "timestamp": "2025-01-11T20:12:00+00:00", "readable_date": "2025-01-11 20:12", "channel": "⚡┃général", "content": "https://x.com/weirddalle/status/1877701937925390386", "media_urls": ["https://pbs.twimg.com/media/Gg4xVRyWAAAC31t.jpg:large"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1327732008687894539"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1326885435141656626", "timestamp": "2025-01-09T12:09:00+00:00", "readable_date": "2025-01-09 12:09", "channel": "⚡┃général", "content": "tu vois une meuf belle tu penses aux gays", "media_urls": [], "emoji_used": "😆", "reaction_count": 2, "message_id": "1326885435141656626"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1326884560679604254", "timestamp": "2025-01-09T12:05:00+00:00", "readable_date": "2025-01-09 12:05", "channel": "⚡┃général", "content": "https://www.youtube.com/watch?v=OW4D98A8bB0", "media_urls": ["https://www.youtube.com/embed/OW4D98A8bB0", "https://i.ytimg.com/vi/OW4D98A8bB0/maxresdefault.jpg"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1326884560679604254"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1326657658425446462", "timestamp": "2025-01-08T21:03:00+00:00", "readable_date": "2025-01-08 21:03", "channel": "⚡┃général", "content": "https://tenor.com/view/lol-league-of-legends-league-most-athletic-league-player-gif-27405048", "media_urls": ["https://media.tenor.com/XWbFTqpDVnoAAAPo/lol-league-of-legends.mp4", "https://media.tenor.com/XWbFTqpDVnoAAAAe/lol-league-of-legends.png"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1326657658425446462"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1326595403201646713", "timestamp": "2025-01-08T16:56:00+00:00", "readable_date": "2025-01-08 16:56", "channel": "⚡┃général", "content": "https://media.discordapp.net/attachments/861627349123465216/1326576884888375327/ChronikFictionJMLP.png?ex=677fee7f&is=677e9cff&hm=102fc14ec9c426783a25d155237aeb69acaa67073fc8641685ce153b2b834cd5&", "media_urls": ["https://media.discordapp.net/attachments/861627349123465216/1326576884888375327/ChronikFictionJMLP.png?ex=68771fbf&is=6875ce3f&hm=d7dfe6c28871f17df77613dafc403abc78e6546b28254bbafbb177441677a9cf&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1326595403201646713"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1324822307381973174", "timestamp": "2025-01-03T19:30:00+00:00", "readable_date": "2025-01-03 19:30", "channel": "⚡┃général", "content": "Le BeReal. qui se déclenche quand je suis sur le trône 👍", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1324822307381973174"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1323834849127043165", "timestamp": "2025-01-01T02:07:00+00:00", "readable_date": "2025-01-01 02:07", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1323834848917586022/IMG_2807.jpg?ex=6877b207&is=68766087&hm=d658cb6d8275397f4c4b71d2012e71fa39698b6fdff944a63f74833ce3ad9b0a&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1323834849127043165"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1323313587443208284", "timestamp": "2024-12-30T15:35:00+00:00", "readable_date": "2024-12-30 15:35", "channel": "⚡┃général", "content": "https://tenor.com/view/5head-johnqt-valorant-gif-17142608097753744835", "media_urls": ["https://media.tenor.com/7ebHPU5YxcMAAAPo/5head-johnqt.mp4", "https://media.tenor.com/7ebHPU5YxcMAAAAe/5head-johnqt.png"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1323313587443208284"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1323300462438518815", "timestamp": "2024-12-30T14:43:00+00:00", "readable_date": "2024-12-30 14:43", "channel": "⚡┃général", "content": "https://tenor.com/view/misocomplex-miso-complex-hello-goodbye-frozen-gif-334277981345795738", "media_urls": ["https://media.tenor.com/BKOYDY5ZzpoAAAPo/misocomplex-miso-complex.mp4", "https://media.tenor.com/BKOYDY5ZzpoAAAAe/misocomplex-miso-complex.png"], "emoji_used": "😂", "reaction_count": 2, "message_id": "1323300462438518815"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1320803079897219082", "timestamp": "2024-12-23T17:19:00+00:00", "readable_date": "2024-12-23 17:19", "channel": "⚡┃général", "content": "https://x.com/weirddalle/status/1871103460214538707", "media_urls": ["https://pbs.twimg.com/media/GfceHx7W8AA05lR.png:large"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1320803079897219082"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1319463310319550565", "timestamp": "2024-12-20T00:36:00+00:00", "readable_date": "2024-12-20 00:36", "channel": "⚡┃général", "content": "Il ne faut pas que Phillipe prenne ça au pied de la lettre", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1319463310113902622/Screenshot_20241220-013516.png?ex=68779cb7&is=68764b37&hm=c5a4ea352a0b087de70dcf7a53b46f387aa336487e9de518b6d5f782e2392699&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1319463310319550565"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1319016839015301150", "timestamp": "2024-12-18T19:02:00+00:00", "readable_date": "2024-12-18 19:02", "channel": "⚡┃général", "content": "même pas eu une vidéo de la WWF pour mon anniv… 🥺", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1319016839015301150"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1317065267565563915", "timestamp": "2024-12-13T09:47:00+00:00", "readable_date": "2024-12-13 09:47", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1317065267699912734/963402189802450984.jpg?ex=6877751d&is=6876239d&hm=13d89d8baf69312a4391076f9d862da048148168a68c10824ddb842bcb74efc0&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1317065267565563915"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1316906211639165050", "timestamp": "2024-12-12T23:15:00+00:00", "readable_date": "2024-12-12 23:15", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1316906211496689766/sex_playlist-1.png?ex=687789bb&is=6876383b&hm=dfbd846de37091de850bebeb91e58ee121ae40d191adf64a4b7c769072ae2804&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1316906211639165050"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1314964752031813693", "timestamp": "2024-12-07T14:40:00+00:00", "readable_date": "2024-12-07 14:40", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1314964751775694859/IMG_2598.jpg?ex=6877111b&is=6875bf9b&hm=aa6c201de4f17aa7cbd3d488d2c25b73ad565d1f2028c9a9eb957169fca56244&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1314964752031813693"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1314659856397107313", "timestamp": "2024-12-06T18:28:00+00:00", "readable_date": "2024-12-06 18:28", "channel": "⚡┃général", "content": "2018 tu sais lire??", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1314659856397107313"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1314258305333592064", "timestamp": "2024-12-05T15:53:00+00:00", "readable_date": "2024-12-05 15:53", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1314258305077477417/GeC1kgxa0AAO7kQ.png?ex=6877222d&is=6875d0ad&hm=c86002fa3ec806cc4851fb1f9b5cc6db0853d95cad961137bbdc22f72a814c9c&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1314258305333592064"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1312753536811008021", "timestamp": "2024-12-01T12:13:00+00:00", "readable_date": "2024-12-01 12:13", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1312753536500498512/NOcE1NA.png?ex=68779780&is=68764600&hm=7a99a8d8779a9cde422626fc6f52552cfd60f1dda5e41d412fe5591a1f5658f5&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1312753536811008021"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1311777415936086036", "timestamp": "2024-11-28T19:35:00+00:00", "readable_date": "2024-11-28 19:35", "channel": "⚡┃général", "content": "https://tenor.com/view/kthsjuui-kthsjuul-gif-23500358", "media_urls": ["https://media.tenor.com/AeF-BpHnr34AAAPo/kthsjuui-kthsjuul.mp4", "https://media.tenor.com/AeF-BpHnr34AAAAe/kthsjuui-kthsjuul.png"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1311777415936086036"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1311476078111490068", "timestamp": "2024-11-27T23:37:00+00:00", "readable_date": "2024-11-27 23:37", "channel": "⚡┃général", "content": "https://cdn.discordapp.com/attachments/605597765522685982/1311463301099683982/rapidsave.com_instant_death-woj62hb0252e1.mp4?ex=6748f2e0&is=6747a160&hm=704c52b2c156f8bc47811404951804c36a948fdad165a633b...", "media_urls": ["https://cdn.discordapp.com/attachments/605597765522685982/1311463301099683982/rapidsave.com_instant_death-woj62hb0252e1.mp4?ex=68778320&is=687631a0&hm=e18b67d550ac8ee419297b1cc657c6512925fb51a837f7f87484877c32bd6bf0&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1311476078111490068"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1310577594613366864", "timestamp": "2024-11-25T12:07:00+00:00", "readable_date": "2024-11-25 12:07", "channel": "⚡┃général", "content": "mentalité kaizen j'aime ça racel", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1310577594613366864"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1310317901063917641", "timestamp": "2024-11-24T18:55:00+00:00", "readable_date": "2024-11-24 18:55", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1310317900678172756/GdEk8L1XgAA-ZQA.png?ex=68774ce4&is=6875fb64&hm=50b97925f4cc7062076f8934a811f76a25ff4c618ff6c0ce6a6a4964ef20936a&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1310317901063917641"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1310218281004826736", "timestamp": "2024-11-24T12:19:00+00:00", "readable_date": "2024-11-24 12:19", "channel": "⚡┃général", "content": "qui t'as demandé ?😂 😂 😂 😂 😂 😂 😂", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1310218281004826736"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1309989695643717692", "timestamp": "2024-11-23T21:11:00+00:00", "readable_date": "2024-11-23 21:11", "channel": "⚡┃général", "content": "Mais vous allez venir à 5 mdrrrr c’est vous qui allez nous introduire", "media_urls": [], "emoji_used": "😆", "reaction_count": 2, "message_id": "1309989695643717692"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1309650392828743701", "timestamp": "2024-11-22T22:43:00+00:00", "readable_date": "2024-11-22 22:43", "channel": "⚡┃général", "content": "https://tenor.com/view/simpsons-crown-gif-4713624", "media_urls": ["https://media.tenor.com/kOfndNTzqE4AAAPo/simpsons-crown.mp4", "https://media.tenor.com/kOfndNTzqE4AAAAe/simpsons-crown.png"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1309650392828743701"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1307032817670291536", "timestamp": "2024-11-15T17:21:00+00:00", "readable_date": "2024-11-15 17:21", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1307032812544856075/image.png?ex=687736ea&is=6875e56a&hm=614c7caf38d164c047d9c9b23c6b6b767392d99e9cd64c99984fb9f7262f863a&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1307032817670291536"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1306732248413900802", "timestamp": "2024-11-14T21:27:00+00:00", "readable_date": "2024-11-14 21:27", "channel": "⚡┃général", "content": "https://x.com/ShitpostGate/status/1857094893380010069", "media_urls": ["https://pbs.twimg.com/media/GcSdl6bW0AASYPB.jpg:large"], "emoji_used": "😆", "reaction_count": 2, "message_id": "1306732248413900802"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1306672779063590963", "timestamp": "2024-11-14T17:31:00+00:00", "readable_date": "2024-11-14 17:31", "channel": "⚡┃général", "content": "https://tenor.com/view/acoustic-dumb-funny-cat-cat-cat-acoustic-gif-8219440572128691401", "media_urls": ["https://media.tenor.com/chFRpuIqBMkAAAPo/acoustic-dumb.mp4", "https://media.tenor.com/chFRpuIqBMkAAAAe/acoustic-dumb.png"], "emoji_used": "😆", "reaction_count": 2, "message_id": "1306672779063590963"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1306375266477805699", "timestamp": "2024-11-13T21:48:00+00:00", "readable_date": "2024-11-13 21:48", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1306375266221690891/image.png?ex=68777586&is=68762406&hm=c5e6a080c13315194660a07d6e3d474610a9a51c231b6c6c58c2316c4f6de9be&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1306375266477805699"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1305832787135172650", "timestamp": "2024-11-12T09:53:00+00:00", "readable_date": "2024-11-12 09:53", "channel": "⚡┃général", "content": "imagine ne pas avoir la compétence paris ile de france", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1305832786938302524/image.png?ex=6877768d&is=6876250d&hm=74f4a1c3e3e25fad1a1098da54fea14984a604061bdb37f0d5a62c9d6b9b0f89&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1305832787135172650"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1305638656387579964", "timestamp": "2024-11-11T21:01:00+00:00", "readable_date": "2024-11-11 21:01", "channel": "⚡┃général", "content": "Alors je suis l'humain le plus évolué du monde", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1305638656387579964"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1303819744935153664", "timestamp": "2024-11-06T20:34:00+00:00", "readable_date": "2024-11-06 20:34", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1303819744654266439/image.png?ex=68776402&is=68761282&hm=d21c37bbf2f87f184215086749180bd32f2f408f798173fe88bac68625d94a92&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1303819744935153664"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1303718379957518431", "timestamp": "2024-11-06T13:51:00+00:00", "readable_date": "2024-11-06 13:51", "channel": "⚡┃général", "content": "https://media.discordapp.net/attachments/763926195099664444/1303571480541659136/IMG_1689.png?ex=672c3d0c&is=672aeb8c&hm=52c0f8f5ae4fb1a3a8d47292098457e6e4b352b3ea245c1cac58ed9dfc73224b&", "media_urls": ["https://media.discordapp.net/attachments/763926195099664444/1303571480541659136/IMG_1689.png?ex=6877258c&is=6875d40c&hm=db701b22636363d390e86618093d531d1db1528df7c7e54fa9445816143d6e50&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1303718379957518431"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1303329427391909960", "timestamp": "2024-11-05T12:05:00+00:00", "readable_date": "2024-11-05 12:05", "channel": "⚡┃général", "content": "\"Bāb (باب), qui signifie « porte » en arabe.\"", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1303329427391909960"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1302734780936491039", "timestamp": "2024-11-03T20:42:00+00:00", "readable_date": "2024-11-03 20:42", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1302734780705800292/9Hec2A6usdbnHpuE7H-5bOOFR3R6FINvSBtncNZsOpav91rbPOWelrLRu0cnmFz11HlbpHCAWctsbQs640-rw-nd-v1.png?ex=6877660f&is=6876148f&hm=65f9aedfb66cb48d84c23f73ea045a9022e3b4ae600d42c1c09503c0fd87d8ac&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1302734780936491039"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1302397810423107584", "timestamp": "2024-11-02T22:23:00+00:00", "readable_date": "2024-11-02 22:23", "channel": "⚡┃général", "content": "jsuis coincé aux chiottes", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1302397810423107584"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1301885274510462988", "timestamp": "2024-11-01T12:27:00+00:00", "readable_date": "2024-11-01 12:27", "channel": "⚡┃général", "content": "https://x.com/yassifikation/status/1851977265057329598?s=46&t=iixQMgJE2JwMr7ZN-N6W5Q", "media_urls": ["https://pbs.twimg.com/media/GbOLgibXYAAcQYh.jpg:large"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1301885274510462988"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1301610284485443728", "timestamp": "2024-10-31T18:14:00+00:00", "readable_date": "2024-10-31 18:14", "channel": "⚡┃général", "content": "clément en pyjama", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1301610284539973743/26e234c5d8fb899a0017e92f8d8b9781--reaction-pictures-pinterest.png?ex=6877434a&is=6875f1ca&hm=c10ea289176a53636ee96a07d09e0dd0c0706376cff84f4c41937e84885cfb60&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1301610284485443728"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1301503290487603289", "timestamp": "2024-10-31T11:09:00+00:00", "readable_date": "2024-10-31 11:09", "channel": "⚡┃général", "content": "https://media.discordapp.net/attachments/861627349123465216/1301502633944813568/IMG_1137.png?ex=6724b648&is=672364c8&hm=ef89b2b224bc0c32767e20a6d56cc38f1dc87c7bed6f05bff859ff7c95ef13fe&", "media_urls": ["https://media.discordapp.net/attachments/861627349123465216/1301502633944813568/IMG_1137.png?ex=687787c8&is=68763648&hm=72234b7d1b52d3e2062a75b5d7e8b69ba4890d45441de5d9dd5f84ac1eacceaf&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1301503290487603289"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1301485754962280539", "timestamp": "2024-10-31T09:59:00+00:00", "readable_date": "2024-10-31 09:59", "channel": "⚡┃général", "content": "https://media.discordapp.net/attachments/861627349123465216/1301313325728006226/464679262_537222888940216_5560792344084493145_n.png?ex=672405fa&is=6722b47a&hm=006137f957aeeb3600fc70400384c42cc23e0461d...", "media_urls": ["https://media.discordapp.net/attachments/861627349123465216/1301313325728006226/464679262_537222888940216_5560792344084493145_n.png?ex=6877803a&is=68762eba&hm=29918171e331af7c568e3325268db2386ab50630aa90a792a38d3256e8585db2&"], "emoji_used": "😆", "reaction_count": 2, "message_id": "1301485754962280539"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1301390901746204743", "timestamp": "2024-10-31T03:42:00+00:00", "readable_date": "2024-10-31 03:42", "channel": "⚡┃général", "content": "Mdr je me suis endormie sur discord", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1301390901746204743"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1301271486367142091", "timestamp": "2024-10-30T19:48:00+00:00", "readable_date": "2024-10-30 19:48", "channel": "⚡┃général", "content": "https://www.youtube.com/watch?v=yd9fHzViQVE", "media_urls": ["https://www.youtube.com/embed/yd9fHzViQVE", "https://i.ytimg.com/vi/yd9fHzViQVE/sddefault.jpg"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1301271486367142091"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1300967264853688412", "timestamp": "2024-10-29T23:39:00+00:00", "readable_date": "2024-10-29 23:39", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1300967264354435092/image.png?ex=68778f6e&is=68763dee&hm=53d76c472e4c033b8ae323f405585909755760135ec6d17ece656e1a7b26b82f&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1300967264853688412"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1299346338978463746", "timestamp": "2024-10-25T12:18:00+00:00", "readable_date": "2024-10-25 12:18", "channel": "⚡┃général", "content": "https://cdn.discordapp.com/attachments/343703095609524245/757349291785322566/MailManOfMojave_valve_software__https___t.co_HGVdTEEjAC.mp4", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/757349291785322566/MailManOfMojave_valve_software__https___t.co_HGVdTEEjAC.mp4?ex=68776dbe&is=68761c3e&hm=c4e9345b1b25e2461340849b14fbed6c213ba1ac8142bb91ab34721ce717a7af&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1299346338978463746"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1298018133306511512", "timestamp": "2024-10-21T20:20:00+00:00", "readable_date": "2024-10-21 20:20", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1298018133076086945/IMG_5264.png?ex=687760d6&is=68760f56&hm=ac3e5552189036e1fadd3910626b9264d6469da6c1bd0b98714775cd3b2f7399&"], "emoji_used": "😆", "reaction_count": 2, "message_id": "1298018133306511512"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1295859193617711225", "timestamp": "2024-10-15T21:21:00+00:00", "readable_date": "2024-10-15 21:21", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1295859193357668464/GZ9fQwrX0AAI4k6.png?ex=68776f2b&is=68761dab&hm=4eec0487edb7742553fa438596c93efc0cbd9250194727782c340621dcf95446&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1295859193617711225"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1295522413815140435", "timestamp": "2024-10-14T23:03:00+00:00", "readable_date": "2024-10-14 23:03", "channel": "⚡┃général", "content": "Ptn je viens d'apprendre que c'est Vendée globe et pas vents des globes", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1295522413815140435"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1293937250064666658", "timestamp": "2024-10-10T14:04:00+00:00", "readable_date": "2024-10-10 14:04", "channel": "⚡┃général", "content": "faut vite qu'on se trouve des meufs sinon ça va très très mal finir", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1293937250064666658"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1293937017218007182", "timestamp": "2024-10-10T14:03:00+00:00", "readable_date": "2024-10-10 14:03", "channel": "⚡┃général", "content": "Je ne divise que mes deux fesses pour que vous me baisiez", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1293937017218007182"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1293695210144141362", "timestamp": "2024-10-09T22:02:00+00:00", "readable_date": "2024-10-09 22:02", "channel": "⚡┃général", "content": "https://x.com/Pediavenir/status/1843725161188733439", "media_urls": ["https://pbs.twimg.com/media/GZY6QrTW0AAFu_B.jpg:large"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1293695210144141362"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1293124522354020413", "timestamp": "2024-10-08T08:15:00+00:00", "readable_date": "2024-10-08 08:15", "channel": "⚡┃général", "content": "https://tenor.com/view/comme-par-hasard-comme-par-hasard-yvan-gif-25942753", "media_urls": ["https://media.tenor.com/GuSSIttOnL8AAAPo/comme-par-hasard-comme.mp4", "https://media.tenor.com/GuSSIttOnL8AAAAe/comme-par-hasard-comme.png"], "emoji_used": "😆", "reaction_count": 3, "message_id": "1293124522354020413"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1291689944074682398", "timestamp": "2024-10-04T09:14:00+00:00", "readable_date": "2024-10-04 09:14", "channel": "⚡┃général", "content": "https://vxtwitter.com/HaveSomeDoza/status/1841815211470172641", "media_urls": ["https://vxtwitter.com/tvid/ext_tw_video/1841778376144781313/pu/vid/avc1/1280x720/0PO2pY18yyZSPWQi", "https://pbs.twimg.com/ext_tw_video_thumb/1841778376144781313/pu/img/NdxkslpSwL7tiFxb.jpg"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1291689944074682398"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1291349857210073118", "timestamp": "2024-10-03T10:43:00+00:00", "readable_date": "2024-10-03 10:43", "channel": "⚡┃général", "content": "https://x.com/GYGYPROUT/status/1841080301230952600", "media_urls": ["https://pbs.twimg.com/media/GYzUxW1WkAE7o2E.jpg:large"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1291349857210073118"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1291120168843481222", "timestamp": "2024-10-02T19:30:00+00:00", "readable_date": "2024-10-02 19:30", "channel": "⚡┃général", "content": "https://fr.pornhub.com/view_video.php?viewkey=ph6122d5c411a81", "media_urls": ["https://ei.phncdn.com/videos/202108/22/393412521/original/(m=eaAaGwObaaaa)(mh=S0S6BKwyc5bRjStv)4.jpg"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1291120168843481222"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1290079429078290475", "timestamp": "2024-09-29T22:35:00+00:00", "readable_date": "2024-09-29 22:35", "channel": "⚡┃général", "content": "merci chef", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1290079429078290475"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1289702676816465930", "timestamp": "2024-09-28T21:37:00+00:00", "readable_date": "2024-09-28 21:37", "channel": "⚡┃général", "content": "Les bandes grises etc", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1289702676816465930"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1289198074123653192", "timestamp": "2024-09-27T12:12:00+00:00", "readable_date": "2024-09-27 12:12", "channel": "⚡┃général", "content": "https://x.com/_sombrinternet/status/1839265181907447813", "media_urls": ["https://pbs.twimg.com/media/GYZh7uDW0AAuNTz.jpg:large"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1289198074123653192"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1289196404266500187", "timestamp": "2024-09-27T12:06:00+00:00", "readable_date": "2024-09-27 12:06", "channel": "⚡┃général", "content": "https://x.com/NzoChegg/status/1839413946576749025", "media_urls": ["https://pbs.twimg.com/media/GYbpO7faYAA8a95.jpg:large"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1289196404266500187"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1289196274599591956", "timestamp": "2024-09-27T12:05:00+00:00", "readable_date": "2024-09-27 12:05", "channel": "⚡┃général", "content": "https://x.com/NzoChegg/status/1839342994375491638", "media_urls": ["https://pbs.twimg.com/media/GYaos8EbEAAT7Be.jpg:large"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1289196274599591956"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1288504735837720737", "timestamp": "2024-09-25T14:17:00+00:00", "readable_date": "2024-09-25 14:17", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1288504735506108528/image0.jpg?ex=6877b48c&is=6876630c&hm=00c80e5d23f482300de5daece03d2faaf31da609bf91b4152e44ee88348684f7&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1288504735837720737"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1288237543136952532", "timestamp": "2024-09-24T20:36:00+00:00", "readable_date": "2024-09-24 20:36", "channel": "⚡┃général", "content": "https://cdn.discordapp.com/attachments/998258496434864169/1288165303607365662/IF_I_WUZ_YOU-1.mp4?ex=66f430ed&is=66f2df6d&hm=aaedbbffd4a1b2daa9da08ca9d516f4d6849bcb59a779fe67e75e0944011805b&", "media_urls": ["https://cdn.discordapp.com/attachments/998258496434864169/1288165303607365662/IF_I_WUZ_YOU-1.mp4?ex=6877212d&is=6875cfad&hm=5d6337aee49cc32c6129fec640208caa2edf8af9d807d86b763241e3c5323360&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1288237543136952532"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1286815530774171658", "timestamp": "2024-09-20T22:25:00+00:00", "readable_date": "2024-09-20 22:25", "channel": "⚡┃général", "content": "Merci Racel de m’apporter cette BO du sexe chaud", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1286815530774171658"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1286709853989113979", "timestamp": "2024-09-20T15:25:00+00:00", "readable_date": "2024-09-20 15:25", "channel": "⚡┃général", "content": "on a eu Mozart 2 avant GTA VI", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1286709853989113979"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1285507175669563412", "timestamp": "2024-09-17T07:46:00+00:00", "readable_date": "2024-09-17 07:46", "channel": "⚡┃général", "content": "https://x.com/_sombrinternet/status/1835751413642617311?s=19", "media_urls": ["https://pbs.twimg.com/media/GXnmLknWsAA0Skn.jpg:large"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1285507175669563412"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1284872448621281381", "timestamp": "2024-09-15T13:44:00+00:00", "readable_date": "2024-09-15 13:44", "channel": "⚡┃général", "content": "https://x.com/literallymecats/status/1835079966901649578?s=46&t=iixQMgJE2JwMr7ZN-N6W5Q", "media_urls": ["https://pbs.twimg.com/media/GXeDgGwawAA-J6_.jpg:large"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1284872448621281381"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1283574039935320148", "timestamp": "2024-09-11T23:44:00+00:00", "readable_date": "2024-09-11 23:44", "channel": "⚡┃général", "content": "Dimitri quand sa mère le voit debout a 4h30 (technique)", "media_urls": [], "emoji_used": "😆", "reaction_count": 3, "message_id": "1283574039935320148"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1283531379237457974", "timestamp": "2024-09-11T20:55:00+00:00", "readable_date": "2024-09-11 20:55", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1283531379128144003/Ribs-au-barbecue-recette.png?ex=687768ff&is=6876177f&hm=285ce0e2d5269269634625cd5ffabec7ffc91c851fb0679dc6c0f2b2e77ed950&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1283531379237457974"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1283512276636139541", "timestamp": "2024-09-11T19:39:00+00:00", "readable_date": "2024-09-11 19:39", "channel": "⚡┃général", "content": "tu sais clément, tu peux envoyer tes fonds lyfpay sur ton compte bancaire en un rien de temps ! 🤓 👆", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1283512276636139541"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1283194108038610946", "timestamp": "2024-09-10T22:35:00+00:00", "readable_date": "2024-09-10 22:35", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1283194107799408660/GXHOBLIWsAAMBc7.png?ex=68778063&is=68762ee3&hm=0114a2ff1529e7c76770266e36640ea4de0deb1ecc5af95029c24503575dc749&"], "emoji_used": "😆", "reaction_count": 2, "message_id": "1283194108038610946"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1282400996294656150", "timestamp": "2024-09-08T18:03:00+00:00", "readable_date": "2024-09-08 18:03", "channel": "⚡┃général", "content": "Ouais c'était cool de tous vous voir (sauf un mais je dirais pas qui, je suis pas une pute)", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1282400996294656150"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1275730947542745130", "timestamp": "2024-08-21T08:19:00+00:00", "readable_date": "2024-08-21 08:19", "channel": "⚡┃général", "content": "Dommage j'aurais préféré qu'elle soit noire", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1275730947542745130"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1268149553761095691", "timestamp": "2024-07-31T10:13:00+00:00", "readable_date": "2024-07-31 10:13", "channel": "⚡┃général", "content": "Enfin à cause de la température", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1268149553761095691"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1267798299570602117", "timestamp": "2024-07-30T10:57:00+00:00", "readable_date": "2024-07-30 10:57", "channel": "⚡┃général", "content": "Tu peux pas prendre ta caisse Clément ?", "media_urls": [], "emoji_used": "😆", "reaction_count": 2, "message_id": "1267798299570602117"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1266110483145031700", "timestamp": "2024-07-25T19:11:00+00:00", "readable_date": "2024-07-25 19:11", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1266110482851561612/image.jpg?ex=68775086&is=6875ff06&hm=482128798e588fbe2bf1ae7f5526f5c426032df9a594a9a9ac34ced7ddaf3919&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1266110483145031700"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1263588166108184618", "timestamp": "2024-07-18T20:08:00+00:00", "readable_date": "2024-07-18 20:08", "channel": "⚡┃général", "content": "https://x.com/hichembkhh/status/1813972909624574020?s=46&t=iixQMgJE2JwMr7ZN-N6W5Q", "media_urls": ["https://pbs.twimg.com/amplify_video_thumb/1813972792573890560/img/aSZ0L0j0WjEhV5Ps.jpg:large"], "emoji_used": "😆", "reaction_count": 2, "message_id": "1263588166108184618"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1254130658280865803", "timestamp": "2024-06-22T17:47:00+00:00", "readable_date": "2024-06-22 17:47", "channel": "⚡┃général", "content": "https://x.com/ActuProut1/status/1804547716497723473?t=M5-gn8zWfEWDWY8RH5syOw&s=19", "media_urls": ["https://pbs.twimg.com/media/GQsKlQTbQAErixN.jpg:large"], "emoji_used": "😂", "reaction_count": 2, "message_id": "1254130658280865803"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1252186410635755590", "timestamp": "2024-06-17T09:01:00+00:00", "readable_date": "2024-06-17 09:01", "channel": "⚡┃général", "content": "perso j’ai rêvé que j’avais match avec un mec sur hinge", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1252186410635755590"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1252171655657033799", "timestamp": "2024-06-17T08:03:00+00:00", "readable_date": "2024-06-17 08:03", "channel": "⚡┃général", "content": "<@259418084392042496> j’ai fait un rêve où on était dans un village où tout était sec, et genre on était chassé du village pcq on était à la recherche d’humidité. En partant à la recherche d’humidité ...", "media_urls": [], "emoji_used": "😆", "reaction_count": 2, "message_id": "1252171655657033799"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1251113697686982757", "timestamp": "2024-06-14T09:59:00+00:00", "readable_date": "2024-06-14 09:59", "channel": "⚡┃général", "content": "nan mais je crois que je suis con", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1251113697686982757"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1249131506434052227", "timestamp": "2024-06-08T22:42:00+00:00", "readable_date": "2024-06-08 22:42", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1249131506140708964/6158ue6irlL.png?ex=6877821e&is=6876309e&hm=a18c8f474bde7ad84964774ebeb94412b849c3b7374f667a30ee019b51aeb14e&"], "emoji_used": "😆", "reaction_count": 2, "message_id": "1249131506434052227"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1249025919725731982", "timestamp": "2024-06-08T15:43:00+00:00", "readable_date": "2024-06-08 15:43", "channel": "⚡┃général", "content": "Une meuf dépressive, gros seins et bi ??? J'ariiive", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1249025919725731982"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1247244612725112943", "timestamp": "2024-06-03T17:44:00+00:00", "readable_date": "2024-06-03 17:44", "channel": "⚡┃général", "content": "Clément et l'Ultra-sexe", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1247244612725112943"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1247078507423731763", "timestamp": "2024-06-03T06:44:00+00:00", "readable_date": "2024-06-03 06:44", "channel": "⚡┃général", "content": "https://x.com/hourly_shitpost/status/1797070640685457440?s=46&t=iixQMgJE2JwMr7ZN-N6W5Q", "media_urls": ["https://pbs.twimg.com/media/GPB6OUWWsAAq5H1.jpg:large"], "emoji_used": "😂", "reaction_count": 1, "message_id": "1247078507423731763"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1246923178811457606", "timestamp": "2024-06-02T20:27:00+00:00", "readable_date": "2024-06-02 20:27", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1246923178513797170/GPAdwGFXEAEDPuf.png?ex=68776274&is=687610f4&hm=a79f10a06dc18d6161b16a043ff1a32fd3dcaf5e6c47acf88b5611f235b96400&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1246923178811457606"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1246458928208937082", "timestamp": "2024-06-01T13:42:00+00:00", "readable_date": "2024-06-01 13:42", "channel": "⚡┃général", "content": "https://x.com/Guiguito31/status/1796619011439890497?t=pLjWFiBetsnXlccfGLrRZw&s=19", "media_urls": ["https://pbs.twimg.com/media/GO7feCeXQAATp9-.jpg:large"], "emoji_used": "😂", "reaction_count": 1, "message_id": "1246458928208937082"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1243497641141207101", "timestamp": "2024-05-24T09:35:00+00:00", "readable_date": "2024-05-24 09:35", "channel": "⚡┃général", "content": "Mdrr l'article écrit par julien", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1243497641141207101"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1242877414535860364", "timestamp": "2024-05-22T16:31:00+00:00", "readable_date": "2024-05-22 16:31", "channel": "⚡┃général", "content": "une vidéo youtube", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1242877414535860364"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1241571947490312223", "timestamp": "2024-05-19T02:03:00+00:00", "readable_date": "2024-05-19 02:03", "channel": "⚡┃général", "content": "T’es arrivé à un point où tu relaie des mêmes de risk", "media_urls": [], "emoji_used": "😆", "reaction_count": 2, "message_id": "1241571947490312223"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1240960385448935455", "timestamp": "2024-05-17T09:33:00+00:00", "readable_date": "2024-05-17 09:33", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1240960385142489158/86300617.png?ex=687771eb&is=6876206b&hm=890de68515f51e170451c02a781426b85fcd4ba3137ba5902c930d1d1cf502dc&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1240960385448935455"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1240703446622146630", "timestamp": "2024-05-16T16:32:00+00:00", "readable_date": "2024-05-16 16:32", "channel": "⚡┃général", "content": "Merci Théo pour ce commentaire", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1240703446622146630"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1240058885440667789", "timestamp": "2024-05-14T21:51:00+00:00", "readable_date": "2024-05-14 21:51", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1240058885079826473/image.png?ex=68777615&is=68762495&hm=6bdd21c03bbc19b47ca17815e3890363441e204e4df2f683ce6705ccf92bce86&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1240058885440667789"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1240057712105095168", "timestamp": "2024-05-14T21:46:00+00:00", "readable_date": "2024-05-14 21:46", "channel": "⚡┃général", "content": "(j'ai l'impression de parler comme anahide)", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1240057712105095168"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1239976158054056008", "timestamp": "2024-05-14T16:22:00+00:00", "readable_date": "2024-05-14 16:22", "channel": "⚡┃général", "content": "https://tenor.com/view/santai-gif-6983900327723509557", "media_urls": ["https://media.tenor.com/YOvMWISxpzUAAAPo/santai.mp4", "https://media.tenor.com/YOvMWISxpzUAAAAe/santai.png"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1239976158054056008"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1239968031237603449", "timestamp": "2024-05-14T15:50:00+00:00", "readable_date": "2024-05-14 15:50", "channel": "⚡┃général", "content": "ça fait 18x que tu le dis", "media_urls": [], "emoji_used": "😆", "reaction_count": 2, "message_id": "1239968031237603449"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1239242821639077889", "timestamp": "2024-05-12T15:48:00+00:00", "readable_date": "2024-05-12 15:48", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1239242821697802422/259418084392042496.jpg?ex=68772110&is=6875cf90&hm=c032be6a2a82da00679ffa9dd6096b7f580ec7d35cbaa9eb962e34e9ad6fd1dc&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1239242821639077889"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1238814065711779890", "timestamp": "2024-05-11T11:24:00+00:00", "readable_date": "2024-05-11 11:24", "channel": "⚡┃général", "content": "quand tu vois un frigo samsung dernier cri dans la rue", "media_urls": [], "emoji_used": "😂", "reaction_count": 3, "message_id": "1238814065711779890"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1238119947977228369", "timestamp": "2024-05-09T13:26:00+00:00", "readable_date": "2024-05-09 13:26", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1238119947654398012/GND4N_HWUAE2tbZ.png?ex=6877a88e&is=6876570e&hm=48110330090fc2fad6c8b7edf384c9cff44d87a908ead7a69b875ab0ce30ba89&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1238119947977228369"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1230236710307102771", "timestamp": "2024-04-17T19:21:00+00:00", "readable_date": "2024-04-17 19:21", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1230236709921493092/PXL_20240417_192107818.jpg?ex=687752f8&is=68760178&hm=964e553105eda39955984915c1474fa1f4d984c6d9c800fc35dbba6a3d783bec&"], "emoji_used": "😂", "reaction_count": 1, "message_id": "1230236710307102771"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1229081440486948945", "timestamp": "2024-04-14T14:50:00+00:00", "readable_date": "2024-04-14 14:50", "channel": "⚡┃général", "content": "zigounette au vent", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1229081440486948945"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1228340087926952026", "timestamp": "2024-04-12T13:44:00+00:00", "readable_date": "2024-04-12 13:44", "channel": "⚡┃général", "content": "Aucun respect des oreilles etc", "media_urls": [], "emoji_used": "😆", "reaction_count": 2, "message_id": "1228340087926952026"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1227670182839976008", "timestamp": "2024-04-10T17:23:00+00:00", "readable_date": "2024-04-10 17:23", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1227670182609162261/GKzXr8iXUAABWhm.png?ex=68773734&is=6875e5b4&hm=34ada63785c588bef6ee47de62af2a1a0a2847d98bf3bb57134cb8fe14d8fc7c&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1227670182839976008"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1227664428837900369", "timestamp": "2024-04-10T17:00:00+00:00", "readable_date": "2024-04-10 17:00", "channel": "⚡┃général", "content": "c'est moi qui doit du sexe au femme", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1227664428837900369"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1227637270027309078", "timestamp": "2024-04-10T15:12:00+00:00", "readable_date": "2024-04-10 15:12", "channel": "⚡┃général", "content": "vous dormez trop sur le gay qu’est pipou sah", "media_urls": [], "emoji_used": "😆", "reaction_count": 2, "message_id": "1227637270027309078"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1227530647372042281", "timestamp": "2024-04-10T08:08:00+00:00", "readable_date": "2024-04-10 08:08", "channel": "⚡┃général", "content": "", "media_urls": [], "emoji_used": "😂", "reaction_count": 1, "message_id": "1227530647372042281"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1226214657207832576", "timestamp": "2024-04-06T16:59:00+00:00", "readable_date": "2024-04-06 16:59", "channel": "⚡┃général", "content": "m’en fous de te voir qui embrasse", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1226214657207832576"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1202017470559555644", "timestamp": "2024-01-30T22:28:00+00:00", "readable_date": "2024-01-30 22:28", "channel": "⚡┃général", "content": "L'influence 🔥", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1202017470286663752/GFH5QhzWwAAA1lD.png?ex=68777ec1&is=68762d41&hm=ca00dd1598cfb39eb190998b6607dad815c8fc03e31fd379a8439a474fc5d8de&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1202017470559555644"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1190282481212067852", "timestamp": "2023-12-29T13:17:00+00:00", "readable_date": "2023-12-29 13:17", "channel": "⚡┃général", "content": "Ça j'avais pas demandé par contre 😬", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1190282481212067852"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1186105578104299600", "timestamp": "2023-12-18T00:40:00+00:00", "readable_date": "2023-12-18 00:40", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1186105577856831528/image.png?ex=68779da6&is=68764c26&hm=e119c2ef21236b5c05e69baddf2c8327a330ff707c3261b329265e84c9c3c810&"], "emoji_used": "😆", "reaction_count": 1, "message_id": "1186105578104299600"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1154494758715142266", "timestamp": "2023-09-21T19:09:00+00:00", "readable_date": "2023-09-21 19:09", "channel": "⚡┃général", "content": "https://www.youtube.com/watch?v=VFckpH130QE", "media_urls": ["https://www.youtube.com/embed/VFckpH130QE", "https://i.ytimg.com/vi/VFckpH130QE/maxresdefault.jpg"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1154494758715142266"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1152899052632035348", "timestamp": "2023-09-17T09:29:00+00:00", "readable_date": "2023-09-17 09:29", "channel": "⚡┃général", "content": "Putain la veine !", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1152899052632035348"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1152141618451857500", "timestamp": "2023-09-15T07:19:00+00:00", "readable_date": "2023-09-15 07:19", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1152141618237939732/Screenshot_20230915-0918052.png?ex=6877527f&is=687600ff&hm=b11166245d111694985ebac6e4e1d98c52caf557a886252e734e40f7fb70f9c0&"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1152141618451857500"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1150084511317626942", "timestamp": "2023-09-09T15:05:00+00:00", "readable_date": "2023-09-09 15:05", "channel": "⚡┃général", "content": "Oui je suis avec ma main droite", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1150084511317626942"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1148374524677599352", "timestamp": "2023-09-04T21:50:00+00:00", "readable_date": "2023-09-04 21:50", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1148374524484649000/20230904_235011.jpg?ex=687775de&is=6876245e&hm=2df04576d247ba41a3c8f140e4463c940306397cf33a56c9dfdcaefeea9cb2d3&"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1148374524677599352"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1146835352808595587", "timestamp": "2023-08-31T15:54:00+00:00", "readable_date": "2023-08-31 15:54", "channel": "⚡┃général", "content": "Biden quand il voit un enfant sans surveillance", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1146835352737304586/Screenshot_2023-08-31-17-53-56-66_1c337646f29875672b5a61192b9010f9.jpg?ex=68772267&is=6875d0e7&hm=f9d1305a8d4fc0a0463fa49e3e2814080ecfe96777ddd4b57947c2427e611418&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1146835352808595587"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1139651057283235932", "timestamp": "2023-08-11T20:06:00+00:00", "readable_date": "2023-08-11 20:06", "channel": "⚡┃général", "content": "c'est le créateur de Binecraft", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1139651056880594954/bojang.webp?ex=68775d81&is=68760c01&hm=41038df3b5fbdc8870ebe4d686fa5458b6daf31c0fda1df3724f95664596a05f&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1139651057283235932"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1131947362839953511", "timestamp": "2023-07-21T13:54:00+00:00", "readable_date": "2023-07-21 13:54", "channel": "⚡┃général", "content": "Un M1 Grand", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1131947362839953511"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1123652594556993597", "timestamp": "2023-06-28T16:34:00+00:00", "readable_date": "2023-06-28 16:34", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1123652593739108413/Sac_Adam.mp4?ex=68772bc6&is=6875da46&hm=cde63d451a605a21d475521012c72af8f748460527394691bf6041191eb11378&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1123652594556993597"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1121570770359955466", "timestamp": "2023-06-22T22:41:00+00:00", "readable_date": "2023-06-22 22:41", "channel": "⚡┃général", "content": "qui est d'accord avec moi", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1121570770359955466"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1118257529110138920", "timestamp": "2023-06-13T19:16:00+00:00", "readable_date": "2023-06-13 19:16", "channel": "⚡┃général", "content": "KEBAB MAN SALE GROS LARD DE FRANKLIN DE MERDE", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1118257529110138920"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1111652829237624883", "timestamp": "2023-05-26T13:51:00+00:00", "readable_date": "2023-05-26 13:51", "channel": "⚡┃général", "content": "https://media.discordapp.net/attachments/605597765522685982/1111639091633725500/Sec.mp4", "media_urls": ["https://media.discordapp.net/attachments/605597765522685982/1111639091633725500/Sec.mp4?ex=6877a194&is=68765014&hm=9e8253148cdb92dd990146a828eb5c48cb98d0cd542ec9496b1ed314729cad54&"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1111652829237624883"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1110526968635600937", "timestamp": "2023-05-23T11:17:00+00:00", "readable_date": "2023-05-23 11:17", "channel": "⚡┃général", "content": "# SPERME #", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1110526968635600937"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1109848103214911660", "timestamp": "2023-05-21T14:20:00+00:00", "readable_date": "2023-05-21 14:20", "channel": "⚡┃général", "content": "Je sais même pas situé une carte sur le havre tu me demandes ça", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1109848103214911660"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1109031705462984724", "timestamp": "2023-05-19T08:16:00+00:00", "readable_date": "2023-05-19 08:16", "channel": "⚡┃général", "content": "Avec moi", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1109031705462984724"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1107411916374167674", "timestamp": "2023-05-14T20:59:00+00:00", "readable_date": "2023-05-14 20:59", "channel": "⚡┃général", "content": "Legacy Beats", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1107411916374167674"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1106519293778198558", "timestamp": "2023-05-12T09:52:00+00:00", "readable_date": "2023-05-12 09:52", "channel": "⚡┃général", "content": "https://tenor.com/view/cat-big-bite-cat-eat-gif-20087133", "media_urls": ["https://media.tenor.com/P3mi55jWSxAAAAPo/cat-big-bite.mp4", "https://media.tenor.com/P3mi55jWSxAAAAAD/cat-big-bite.png"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1106519293778198558"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1105077479674237008", "timestamp": "2023-05-08T10:23:00+00:00", "readable_date": "2023-05-08 10:23", "channel": "⚡┃général", "content": "c bon je suis un homme", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1105077479674237008"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1102720417778638898", "timestamp": "2023-05-01T22:17:00+00:00", "readable_date": "2023-05-01 22:17", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1102720417522790400/image.png?ex=68777c2b&is=68762aab&hm=b9fa01ff1600d4f5218251de997920253c4113355dc55dcfa0f57217370a1c83&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1102720417778638898"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1097482176175550474", "timestamp": "2023-04-17T11:22:00+00:00", "readable_date": "2023-04-17 11:22", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1097482175928090674/image0.jpg?ex=68778b6c&is=687639ec&hm=8b4e95e23fd2dab6903dfdb23ac321da84bb4194e36e6873194fae88636a3a85&"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1097482176175550474"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1097261964432003074", "timestamp": "2023-04-16T20:47:00+00:00", "readable_date": "2023-04-16 20:47", "channel": "⚡┃général", "content": "😏", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1097261964432003074"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1093898408961519787", "timestamp": "2023-04-07T14:01:00+00:00", "readable_date": "2023-04-07 14:01", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1093898409078968380/Screenshot_2023-04-07-16-00-41-95_1c337646f29875672b5a61192b9010f9.jpg?ex=6877b0c8&is=68765f48&hm=dddcf8b3b29940d3bdd7c5ebc8d96ce737e166a552e79b464a61e0a263f80e3e&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1093898408961519787"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1092855342624419891", "timestamp": "2023-04-04T16:56:00+00:00", "readable_date": "2023-04-04 16:56", "channel": "⚡┃général", "content": "QUEL DELICE CE CACA", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1092855342624419891"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1091115968899596398", "timestamp": "2023-03-30T21:45:00+00:00", "readable_date": "2023-03-30 21:45", "channel": "⚡┃général", "content": "https://media.discordapp.net/attachments/1052126333339172864/1090422560837075024/DqIS1u1.jpg", "media_urls": ["https://media.discordapp.net/attachments/1052126333339172864/1090422560837075024/DqIS1u1.jpg?ex=687791e5&is=68764065&hm=7098662f836c50d4584da57e3f5e428dd3128d13b81cdef20ef63096cce84183&"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1091115968899596398"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1089200697750323251", "timestamp": "2023-03-25T14:54:00+00:00", "readable_date": "2023-03-25 14:54", "channel": "⚡┃général", "content": "https://cdn.discordapp.com/attachments/828621118596186203/1089197760319848548/lgbtq_medal.mov", "media_urls": ["https://cdn.discordapp.com/attachments/828621118596186203/1089197760319848548/lgbtq_medal.mov?ex=687711b6&is=6875c036&hm=2b9f7bb927bf50e4887bfac4d40a0468c64353f52df0e4a8e3fe1ae6e35bf7b3&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1089200697750323251"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1088554817368096849", "timestamp": "2023-03-23T20:08:00+00:00", "readable_date": "2023-03-23 20:08", "channel": "⚡┃général", "content": "https://cdn.discordapp.com/attachments/801950281737830410/1088546638219456552/RogerWas_Taken_status_1638507736714342400_540x540.mp4", "media_urls": ["https://cdn.discordapp.com/attachments/801950281737830410/1088546638219456552/RogerWas_Taken_status_1638507736714342400_540x540.mp4?ex=6877564e&is=687604ce&hm=0d19e3c7d1419727d245ec62f827eab58f8d19bb662ee0838654459f6fd5a40d&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1088554817368096849"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1088148408801435698", "timestamp": "2023-03-22T17:13:00+00:00", "readable_date": "2023-03-22 17:13", "channel": "⚡┃général", "content": "j'baise ta meuf en secret", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1088148408801435698"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1087717545315926016", "timestamp": "2023-03-21T12:41:00+00:00", "readable_date": "2023-03-21 12:41", "channel": "⚡┃général", "content": "mahmoud arrête de tricoté", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1087717545315926016"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1087472306357551164", "timestamp": "2023-03-20T20:26:00+00:00", "readable_date": "2023-03-20 20:26", "channel": "⚡┃général", "content": "une pisse ine", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1087472306357551164"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1087317949133639750", "timestamp": "2023-03-20T10:13:00+00:00", "readable_date": "2023-03-20 10:13", "channel": "⚡┃général", "content": "Sergio Toty", "media_urls": [], "emoji_used": "😂", "reaction_count": 1, "message_id": "1087317949133639750"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1083162803818475650", "timestamp": "2023-03-08T23:02:00+00:00", "readable_date": "2023-03-08 23:02", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1083162803294195763/PXL_20220628_141120228.mp4?ex=687786b8&is=68763538&hm=cf068d0910bf09eb2cb2c1dedc5b2d406a883adec15957ab64454eecb21944d8&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1083162803818475650"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1083093554089439385", "timestamp": "2023-03-08T18:27:00+00:00", "readable_date": "2023-03-08 18:27", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1083093553846161448/image.png?ex=6877463a&is=6875f4ba&hm=c69b51cc817e8eb77a31ee7d38b63076e3cbc8132ebf517092ac072164c01802&"], "emoji_used": "🤣", "reaction_count": 3, "message_id": "1083093554089439385"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1083092736443428944", "timestamp": "2023-03-08T18:23:00+00:00", "readable_date": "2023-03-08 18:23", "channel": "⚡┃général", "content": ".", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1083092736443428944"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1083092241842708610", "timestamp": "2023-03-08T18:21:00+00:00", "readable_date": "2023-03-08 18:21", "channel": "⚡┃général", "content": "gros merdeux", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1083092241842708610"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1080936318214873309", "timestamp": "2023-03-02T19:35:00+00:00", "readable_date": "2023-03-02 19:35", "channel": "⚡┃général", "content": "Grr je like", "media_urls": [], "emoji_used": "🤣", "reaction_count": 3, "message_id": "1080936318214873309"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1079083929665028126", "timestamp": "2023-02-25T16:54:00+00:00", "readable_date": "2023-02-25 16:54", "channel": "⚡┃général", "content": "<@228144946211848192> tu reviens quand sur ton pc ?", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1079083929665028126"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1077765651348865205", "timestamp": "2023-02-22T01:35:00+00:00", "readable_date": "2023-02-22 01:35", "channel": "⚡┃général", "content": "ca c est ronny", "media_urls": [], "emoji_used": "🤣", "reaction_count": 3, "message_id": "1077765651348865205"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1077221126649937993", "timestamp": "2023-02-20T13:32:00+00:00", "readable_date": "2023-02-20 13:32", "channel": "⚡┃général", "content": "bah nan il y a rien de base vous êtes étrange", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1077221126649937993"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1075569239177580594", "timestamp": "2023-02-16T00:08:00+00:00", "readable_date": "2023-02-16 00:08", "channel": "⚡┃général", "content": "profitons de ces 2 monstres 🙏", "media_urls": [], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1075569239177580594"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1075190154815340625", "timestamp": "2023-02-14T23:01:00+00:00", "readable_date": "2023-02-14 23:01", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1075190154530132068/image.png?ex=6877869c&is=6876351c&hm=8f2f8d0cfc213f6820886c067fb548a4cd69d71854460328950f8beca830bfaf&"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1075190154815340625"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1075083433241485362", "timestamp": "2023-02-14T15:57:00+00:00", "readable_date": "2023-02-14 15:57", "channel": "⚡┃général", "content": "comment sa mon reuf🤣 🤣  aller ses bon je suis une galere", "media_urls": [], "emoji_used": "🤣", "reaction_count": 3, "message_id": "1075083433241485362"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1075081514880073749", "timestamp": "2023-02-14T15:50:00+00:00", "readable_date": "2023-02-14 15:50", "channel": "⚡┃général", "content": "🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 🤣 ...", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1075081514880073749"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1072881237162741850", "timestamp": "2023-02-08T14:07:00+00:00", "readable_date": "2023-02-08 14:07", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1072881236860739686/Screenshot_2023-02-08-15-06-46-57_1c337646f29875672b5a61192b9010f9.jpg?ex=6877b204&is=68766084&hm=fc0eb9fb28e3637a72c54fff07917988c02f1693d9712ccaf4048dbc8ea097ac&"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1072881237162741850"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1072645897084747776", "timestamp": "2023-02-07T22:31:00+00:00", "readable_date": "2023-02-07 22:31", "channel": "⚡┃général", "content": "🤣", "media_urls": [], "emoji_used": "🤣", "reaction_count": 3, "message_id": "1072645897084747776"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1071923384444784701", "timestamp": "2023-02-05T22:40:00+00:00", "readable_date": "2023-02-05 22:40", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1071923384121835660/IMG20220916151515.jpg?ex=687781b2&is=68763032&hm=5628cadad8b081b0d5bfa868c4344bc1860ccddedcefbfb85bf0a77576429d08&"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "1071923384444784701"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1066857003122688080", "timestamp": "2023-01-22T23:08:00+00:00", "readable_date": "2023-01-22 23:08", "channel": "⚡┃général", "content": "tkt j'ai dit que macron était le premier homme sur la lune donc c bon", "media_urls": [], "emoji_used": "🤣", "reaction_count": 3, "message_id": "1066857003122688080"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1052362310603264000", "timestamp": "2022-12-13T23:12:00+00:00", "readable_date": "2022-12-13 23:12", "channel": "⚡┃général", "content": "https://cdn.discordapp.com/attachments/605597765522685982/1052355844806819901/Fjy2_oGX0AUrUMo.png", "media_urls": ["https://cdn.discordapp.com/attachments/605597765522685982/1052355844806819901/Fjy2_oGX0AUrUMo.png?ex=68778301&is=68763181&hm=103a0a3819c5e8e0c8c2466d838326ed75720ad2e8ca6c557e8d5894811cd0c9&"], "emoji_used": "😂", "reaction_count": 1, "message_id": "1052362310603264000"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1052020988008747168", "timestamp": "2022-12-13T00:35:00+00:00", "readable_date": "2022-12-13 00:35", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1052020987585105950/IMG_0738.png?ex=68779ca5&is=68764b25&hm=65f4be0fae95dc39c068e26b720d44344cb6850c7b66a3f3bb995e63d501db9d&"], "emoji_used": "😂", "reaction_count": 1, "message_id": "1052020988008747168"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1049454734731386912", "timestamp": "2022-12-05T22:38:00+00:00", "readable_date": "2022-12-05 22:38", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1049454734525870120/1599798377390125057.mp4?ex=68778122&is=68762fa2&hm=851e036bb5e81832a5b9a38ef728a5d10aa866b65240a39048c56da8b18fda64&"], "emoji_used": "😂", "reaction_count": 1, "message_id": "1049454734731386912"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1048231487348158494", "timestamp": "2022-12-02T13:37:00+00:00", "readable_date": "2022-12-02 13:37", "channel": "⚡┃général", "content": "Bande pd", "media_urls": [], "emoji_used": "😂", "reaction_count": 1, "message_id": "1048231487348158494"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1044331694666297464", "timestamp": "2022-11-21T19:21:00+00:00", "readable_date": "2022-11-21 19:21", "channel": "⚡┃général", "content": "C’est un secret pour personne ça 😂", "media_urls": [], "emoji_used": "😂", "reaction_count": 1, "message_id": "1044331694666297464"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1043563157479772160", "timestamp": "2022-11-19T16:27:00+00:00", "readable_date": "2022-11-19 16:27", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1043563157202944061/unknown.png?ex=68772a2d&is=6875d8ad&hm=c4b20caf9cd1a1229c66b8e75db417e211e4b96cba2cfb629fab6b10b891dc25&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "1043563157479772160"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1036426764144095272", "timestamp": "2022-10-30T23:49:00+00:00", "readable_date": "2022-10-30 23:49", "channel": "⚡┃général", "content": "that's what she said", "media_urls": [], "emoji_used": "😆", "reaction_count": 1, "message_id": "1036426764144095272"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/1021314592992936018", "timestamp": "2022-09-19T06:59:00+00:00", "readable_date": "2022-09-19 06:59", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/1021314592669962270/unknown.png?ex=68774dd6&is=6875fc56&hm=fa8160dcb57ff703acd7b5e6a8de37e648f8052787871530c558e0ad9408e5ba&"], "emoji_used": "😂", "reaction_count": 1, "message_id": "1021314592992936018"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/984789575744495686", "timestamp": "2022-06-10T12:02:00+00:00", "readable_date": "2022-06-10 12:02", "channel": "⚡┃général", "content": "Tu sais, Léo il est comme nous mais juste il est discret comme un ninja et on croirait Aurélien avant de nous connaître", "media_urls": [], "emoji_used": "😂", "reaction_count": 1, "message_id": "984789575744495686"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/953393853996630066", "timestamp": "2022-03-15T20:46:00+00:00", "readable_date": "2022-03-15 20:46", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/953393853837217792/IMG_8889.jpg?ex=687766f7&is=68761577&hm=82013ef201d4f6bfc76997bb15e38be513e51c2f4d284fd9edfb9d57c8c2c2bb&"], "emoji_used": "😂", "reaction_count": 2, "message_id": "953393853996630066"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/937847749498515507", "timestamp": "2022-01-31T23:12:00+00:00", "readable_date": "2022-01-31 23:12", "channel": "⚡┃général", "content": "https://cdn.discordapp.com/attachments/480709763609657344/937688528379330580/708.mp4", "media_urls": ["https://cdn.discordapp.com/attachments/480709763609657344/937688528379330580/708.mp4?ex=68779d7e&is=68764bfe&hm=2a4a03f98f61801d3a08fba5f9573ebf4e86272ca42bc9299b671b9c1fdebbdf&"], "emoji_used": "😂", "reaction_count": 3, "message_id": "937847749498515507"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/932739380009918494", "timestamp": "2022-01-17T20:53:00+00:00", "readable_date": "2022-01-17 20:53", "channel": "⚡┃général", "content": "https://vid.pr0gramm.com/2021/11/30/3e36de426ebd8fb2.mp4", "media_urls": ["https://vid.pr0gramm.com/2021/11/30/3e36de426ebd8fb2.mp4"], "emoji_used": "😂", "reaction_count": 2, "message_id": "932739380009918494"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/892883062252253236", "timestamp": "2021-09-29T21:18:00+00:00", "readable_date": "2021-09-29 21:18", "channel": "⚡┃général", "content": "https://tenor.com/view/cauchemar-en-cuisine-avec-philippe-etchebest-oh-merde-cest-con-ca-gif-17547411", "media_urls": ["https://media.tenor.co/videos/1edbb6e837bdf6e51d440554d96ce18f/mp4", "https://media.tenor.co/images/2a690f2fe44b11bb2ab03ec68d5118f4/tenor.png"], "emoji_used": "😆", "reaction_count": 1, "message_id": "892883062252253236"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/833691609497337907", "timestamp": "2021-04-19T13:12:00+00:00", "readable_date": "2021-04-19 13:12", "channel": "⚡┃général", "content": "https://cdn.discordapp.com/attachments/605597765522685982/833691519294373938/video0-5.mp4", "media_urls": ["https://cdn.discordapp.com/attachments/605597765522685982/833691519294373938/video0-5.mp4?ex=6877a53b&is=687653bb&hm=258a60073b53e6da51c02c9c1237af6e35727161401b971f9576e2e0ed4744ea&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "833691609497337907"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/819697844188872755", "timestamp": "2021-03-11T22:26:00+00:00", "readable_date": "2021-03-11 22:26", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/819697844147453982/1615489628456.mp4?ex=68777e5b&is=68762cdb&hm=8a25137fb9b00dbebec70c69e0fc72b3561d93ff29a9a9568cb20d39e4c1bd7b&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "819697844188872755"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/781482375166427167", "timestamp": "2020-11-26T11:31:00+00:00", "readable_date": "2020-11-26 11:31", "channel": "⚡┃général", "content": "Poule and beer", "media_urls": [], "emoji_used": "😂", "reaction_count": 4, "message_id": "781482375166427167"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/766286558075682866", "timestamp": "2020-10-15T13:09:00+00:00", "readable_date": "2020-10-15 13:09", "channel": "⚡┃général", "content": "Et gros aujourd'hui avec have on avait un truc noté sur ordi et a 5 min de la fin il y a un mec il appuie sur le gros bouton rouge qui coupe tout le courant dans le salle", "media_urls": [], "emoji_used": "😂", "reaction_count": 1, "message_id": "766286558075682866"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/726789514957160520", "timestamp": "2020-06-28T13:22:00+00:00", "readable_date": "2020-06-28 13:22", "channel": "⚡┃général", "content": "Y en a des fois ils sont positifs au SIDA", "media_urls": [], "emoji_used": "😂", "reaction_count": 1, "message_id": "726789514957160520"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/724395438140293171", "timestamp": "2020-06-21T22:48:00+00:00", "readable_date": "2020-06-21 22:48", "channel": "⚡┃général", "content": "https://twitter.com/i/status/1274436657647927297", "media_urls": ["https://twitter.com/i/videos/1274436657647927297?embed_source=facebook", "https://pbs.twimg.com/ext_tw_video_thumb/1062423260774641664/pu/img/QongjXQNB0P_uCf1.jpg"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "724395438140293171"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/724032115343360020", "timestamp": "2020-06-20T22:45:00+00:00", "readable_date": "2020-06-20 22:45", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/724032114529402880/ronny_qui_ouvre_son_pc.mp4?ex=687782b3&is=68763133&hm=6409712a580b9fab11ed64c32f9e5c49d806066b8d2cc23a006a20b70b8d504a&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "724032115343360020"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/723847723853545554", "timestamp": "2020-06-20T10:32:00+00:00", "readable_date": "2020-06-20 10:32", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/723847723941625866/ADAM.JPG?ex=68777fb9&is=68762e39&hm=cccee95ef5a70089253ec697d3432a0beb64994b884bfab8b615fc01857aa834&"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "723847723853545554"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/722493945128419370", "timestamp": "2020-06-16T16:52:00+00:00", "readable_date": "2020-06-16 16:52", "channel": "⚡┃général", "content": "@everyone ETES VOUS D'ACCORD POUR INVITER MME GRANDCAMP CETTE SEMAINE ?", "media_urls": [], "emoji_used": "😂", "reaction_count": 4, "message_id": "722493945128419370"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/719839406613200957", "timestamp": "2020-06-09T09:04:00+00:00", "readable_date": "2020-06-09 09:04", "channel": "⚡┃général", "content": "c'est à cause que t'es allé sur des sites de cul <@!281000827311751168>", "media_urls": [], "emoji_used": "😂", "reaction_count": 1, "message_id": "719839406613200957"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/714849004227264592", "timestamp": "2020-05-26T14:34:00+00:00", "readable_date": "2020-05-26 14:34", "channel": "⚡┃général", "content": "https://cdn.discordapp.com/attachments/601201335714447380/713808778172301413/pinkpussy-1-1.mp4", "media_urls": ["https://cdn.discordapp.com/attachments/601201335714447380/713808778172301413/pinkpussy-1-1.mp4?ex=68773b7a&is=6875e9fa&hm=032c4c9967fb7063ddad379b7fd3b8b1a4b40f39a4bb83b4cc1b059069aafc91&"], "emoji_used": "😂", "reaction_count": 1, "message_id": "714849004227264592"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/709817258657972296", "timestamp": "2020-05-12T17:20:00+00:00", "readable_date": "2020-05-12 17:20", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/709817258003923026/Sac_Adam.mp4?ex=68773696&is=6875e516&hm=68cce284b71230fd032f5a1cdf8e17744aa05365b1affdf4187ad9fc03695d32&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "709817258657972296"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/704243932720005131", "timestamp": "2020-04-27T08:13:00+00:00", "readable_date": "2020-04-27 08:13", "channel": "⚡┃général", "content": "🖕", "media_urls": [], "emoji_used": "🤣", "reaction_count": 1, "message_id": "704243932720005131"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/703563914079633477", "timestamp": "2020-04-25T11:11:00+00:00", "readable_date": "2020-04-25 11:11", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/703563913693888542/D8kGjxkXUAEY5mH.png?ex=687788f4&is=68763774&hm=fc6bc23606d226af4864e5ed1e90603c22e489d065915ed4e988f4d89732d96e&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "703563914079633477"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/702212099308257391", "timestamp": "2020-04-21T17:40:00+00:00", "readable_date": "2020-04-21 17:40", "channel": "⚡┃général", "content": "@everyone https://youtu.be/2tdDCTJHaN4?list=PLh_eUVVbpCAVGVAr2tJWMefrz9iB7g1HR", "media_urls": ["https://www.youtube.com/embed/2tdDCTJHaN4", "https://i.ytimg.com/vi/2tdDCTJHaN4/maxresdefault.jpg"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "702212099308257391"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/693007026392924210", "timestamp": "2020-03-27T08:02:00+00:00", "readable_date": "2020-03-27 08:02", "channel": "⚡┃général", "content": "https://imgur.com/gallery/MEdD2X7", "media_urls": ["https://i.imgur.com/NDloGuU.mp4", "https://i.imgur.com/NDloGuUh.jpg"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "693007026392924210"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/691451953317937272", "timestamp": "2020-03-23T01:03:00+00:00", "readable_date": "2020-03-23 01:03", "channel": "⚡┃général", "content": "je pense sans me vanter que je suis la personne qui  respecte le mieux ces règles", "media_urls": [], "emoji_used": "😂", "reaction_count": 1, "message_id": "691451953317937272"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/690111641601573012", "timestamp": "2020-03-19T08:17:00+00:00", "readable_date": "2020-03-19 08:17", "channel": "⚡┃général", "content": "https://twitter.com/StrangestMp4/status/1240455208380936194?s=20", "media_urls": ["https://twitter.com/i/videos/1240455208380936194?embed_source=facebook", "https://pbs.twimg.com/ext_tw_video_thumb/1240455190416781312/pu/img/Ga8MpI3KZ5gQ4NZt.jpg"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "690111641601573012"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/689748315960770585", "timestamp": "2020-03-18T08:13:00+00:00", "readable_date": "2020-03-18 08:13", "channel": "⚡┃général", "content": "https://twitter.com/R_DeCastelnau/status/1240186206341795841/photo/1", "media_urls": ["https://pbs.twimg.com/media/ETYGxo4WoAATzTg.jpg:large"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "689748315960770585"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/688170327863328868", "timestamp": "2020-03-13T23:43:00+00:00", "readable_date": "2020-03-13 23:43", "channel": "⚡┃général", "content": "", "media_urls": [], "emoji_used": "😆", "reaction_count": 3, "message_id": "688170327863328868"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/685566824896921621", "timestamp": "2020-03-06T19:17:00+00:00", "readable_date": "2020-03-06 19:17", "channel": "⚡┃général", "content": "https://cdn.discordapp.com/attachments/605597765522685982/685507292032139464/AssBottle.mov", "media_urls": ["https://cdn.discordapp.com/attachments/605597765522685982/685507292032139464/AssBottle.mov?ex=68771aaa&is=6875c92a&hm=f60333e35903cc25a6a1661b1734433e17ab1cfaa01c4c989b0315a041870949&"], "emoji_used": "🤣", "reaction_count": 2, "message_id": "685566824896921621"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/675442602212065282", "timestamp": "2020-02-07T20:47:00+00:00", "readable_date": "2020-02-07 20:47", "channel": "⚡┃général", "content": "https://gyazo.com/898c36f3081d8ef53ae7cd41659c0325", "media_urls": ["https://i.gyazo.com/898c36f3081d8ef53ae7cd41659c0325.mp4", "https://i.gyazo.com/thumb/1200/898c36f3081d8ef53ae7cd41659c0325-gif.gif"], "emoji_used": "😂", "reaction_count": 2, "message_id": "675442602212065282"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/668948600881020938", "timestamp": "2020-01-20T22:42:00+00:00", "readable_date": "2020-01-20 22:42", "channel": "⚡┃général", "content": "", "media_urls": ["https://cdn.discordapp.com/attachments/343703095609524245/668948600662786048/ronny_a_la_teci.png?ex=6877822e&is=687630ae&hm=047d8967607730931a9f45d3c40551afb254928ac17a5019ab0413cac932550b&"], "emoji_used": "🤣", "reaction_count": 1, "message_id": "668948600881020938"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/667783003694432289", "timestamp": "2020-01-17T17:31:00+00:00", "readable_date": "2020-01-17 17:31", "channel": "⚡┃général", "content": "https://twitter.com/LylianLang/status/1217913117436456980", "media_urls": [], "emoji_used": "😂", "reaction_count": 1, "message_id": "667783003694432289"}, {"jump_url": "https://discord.com/channels/343703095609524245/343703095609524245/662016183733715004", "timestamp": "2020-01-01T19:35:00+00:00", "readable_date": "2020-01-01 19:35", "channel": "⚡┃général", "content": "https://tenor.com/view/macron-gif-8655308", "media_urls": ["https://media.tenor.co/videos/3835b168f8a78227933991671b87dc12/mp4", "https://media.tenor.co/images/64604dbcdd39ebfb82d97f4eeeae2ef8/tenor.png"], "emoji_used": "😆", "reaction_count": 3, "message_id": "662016183733715004"}], "total": 304, "channels": ["⚡┃général"], "emojis": "😆, 🤣, 😂"};
+        
+        // Global state
+        let allMessages = [];
+        let filteredMessages = [];
+        let currentPage = 1;
+        let pageSize = 50;
+        
+        // DOM elements
         const searchInput = document.getElementById('search');
         const channelFilter = document.getElementById('channel-filter');
         const sortOrder = document.getElementById('sort-order');
         const mediaFilter = document.getElementById('media-filter');
+        const pageSizeSelect = document.getElementById('page-size');
         const messagesList = document.getElementById('messages-list');
         const noResults = document.getElementById('no-results');
+        const loading = document.getElementById('loading');
+        const resultsInfo = document.getElementById('results-info');
+        const pageInfo = document.getElementById('page-info');
         
-        let allMessages = Array.from(document.querySelectorAll('.message-item'));
+        // Pagination buttons
+        const firstPageBtn = document.getElementById('first-page');
+        const prevPageBtn = document.getElementById('prev-page');
+        const nextPageBtn = document.getElementById('next-page');
+        const lastPageBtn = document.getElementById('last-page');
         
-        function filterAndSortMessages() {
+        // Load data and initialize
+        function loadData() {
+            try {
+                // Use embedded data instead of fetching
+                allMessages = DATA.messages;
+                filteredMessages = [...allMessages];
+                
+                // Debug: Log media URLs to console
+                console.log('Total messages loaded:', allMessages.length);
+                let videoCount = 0;
+                allMessages.forEach((msg, index) => {
+                    if (msg.media_urls && msg.media_urls.length > 0) {
+                        console.log(`Message ${index + 1} media:`, msg.media_urls);
+                        msg.media_urls.forEach(url => {
+                            const videoExtensions = /\.(mp4|mov|webm|avi|mkv|flv|m4v|3gp|wmv)$/i;
+                            const discordVideo = url.includes('cdn.discordapp.com') && (url.includes('.mp4') || url.includes('.mov') || url.includes('.webm'));
+                            if (videoExtensions.test(url) || discordVideo) {
+                                videoCount++;
+                                console.log('Video detected:', url);
+                            }
+                        });
+                    }
+                });
+                console.log('Total videos detected:', videoCount);
+                
+                // Initialize filters
+                initializeFilters();
+                
+                // Hide loading, show content
+                loading.style.display = 'none';
+                messagesList.style.display = 'block';
+                
+                // Initial render
+                filterAndSort();
+            } catch (error) {
+                console.error('Error loading data:', error);
+                loading.innerHTML = '❌ Erreur lors du chargement des données de messages';
+            }
+        }
+        
+        function initializeFilters() {
+            searchInput.addEventListener('input', debounce(filterAndSort, 300));
+            channelFilter.addEventListener('change', filterAndSort);
+            sortOrder.addEventListener('change', filterAndSort);
+            mediaFilter.addEventListener('change', filterAndSort);
+            pageSizeSelect.addEventListener('change', () => {
+                pageSize = parseInt(pageSizeSelect.value);
+                currentPage = 1;
+                updateDisplay();
+            });
+            
+            // Pagination controls
+            firstPageBtn.addEventListener('click', () => { currentPage = 1; updateDisplay(); });
+            prevPageBtn.addEventListener('click', () => { if (currentPage > 1) { currentPage--; updateDisplay(); } });
+            nextPageBtn.addEventListener('click', () => { if (currentPage < getTotalPages()) { currentPage++; updateDisplay(); } });
+            lastPageBtn.addEventListener('click', () => { currentPage = getTotalPages(); updateDisplay(); });
+        }
+        
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+        
+        function filterAndSort() {
             const searchTerm = searchInput.value.toLowerCase();
             const selectedChannel = channelFilter.value;
             const sortBy = sortOrder.value;
             const mediaFilterValue = mediaFilter.value;
             
-            let filteredMessages = allMessages.filter(msg => {
-                const channelMatch = !selectedChannel || msg.dataset.channel === selectedChannel;
+            // Filter messages
+            filteredMessages = allMessages.filter(msg => {
+                const channelMatch = !selectedChannel || msg.channel === selectedChannel;
                 const searchMatch = !searchTerm || 
-                    msg.dataset.channel.toLowerCase().includes(searchTerm) ||
-                    msg.dataset.date.toLowerCase().includes(searchTerm) ||
-                    msg.dataset.content.toLowerCase().includes(searchTerm);
+                    msg.channel.toLowerCase().includes(searchTerm) ||
+                    msg.readable_date.toLowerCase().includes(searchTerm) ||
+                    msg.content.toLowerCase().includes(searchTerm);
                 
                 const mediaMatch = mediaFilterValue === '' || 
-                    (mediaFilterValue === 'with-media' && msg.dataset.hasMedia === 'true') ||
-                    (mediaFilterValue === 'text-only' && msg.dataset.hasMedia === 'false');
+                    (mediaFilterValue === 'with-media' && msg.media_urls.length > 0) ||
+                    (mediaFilterValue === 'text-only' && msg.media_urls.length === 0);
                 
                 return channelMatch && searchMatch && mediaMatch;
             });
             
+            // Sort messages
             filteredMessages.sort((a, b) => {
-                if (sortBy === 'newest') return new Date(b.dataset.date) - new Date(a.dataset.date);
-                if (sortBy === 'oldest') return new Date(a.dataset.date) - new Date(b.dataset.date);
-                if (sortBy === 'channel') return a.dataset.channel.localeCompare(b.dataset.channel);
+                if (sortBy === 'newest') return new Date(b.timestamp) - new Date(a.timestamp);
+                if (sortBy === 'oldest') return new Date(a.timestamp) - new Date(b.timestamp);
+                if (sortBy === 'channel') return a.channel.localeCompare(b.channel);
+                if (sortBy === 'reactions') return b.reaction_count - a.reaction_count;
                 return 0;
             });
             
-            messagesList.innerHTML = '';
+            // Reset to first page
+            currentPage = 1;
+            updateDisplay();
+        }
+        
+        function updateDisplay() {
+            const totalPages = getTotalPages();
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = Math.min(startIndex + pageSize, filteredMessages.length);
+            const pageMessages = filteredMessages.slice(startIndex, endIndex);
             
-            if (filteredMessages.length === 0) {
+            // Update pagination info
+            resultsInfo.textContent = `Affichage ${startIndex + 1}-${endIndex} sur ${filteredMessages.length} messages`;
+            pageInfo.textContent = `Page ${currentPage} sur ${totalPages}`;
+            
+            // Update pagination buttons
+            firstPageBtn.disabled = currentPage === 1;
+            prevPageBtn.disabled = currentPage === 1;
+            nextPageBtn.disabled = currentPage === totalPages;
+            lastPageBtn.disabled = currentPage === totalPages;
+            
+            // Render messages
+            if (pageMessages.length === 0) {
+                messagesList.style.display = 'none';
                 noResults.style.display = 'block';
             } else {
+                messagesList.style.display = 'block';
                 noResults.style.display = 'none';
-                filteredMessages.forEach(msg => messagesList.appendChild(msg));
+                messagesList.innerHTML = pageMessages.map(generateMessageHTML).join('');
             }
         }
         
-        searchInput.addEventListener('input', filterAndSortMessages);
-        channelFilter.addEventListener('change', filterAndSortMessages);
-        sortOrder.addEventListener('change', filterAndSortMessages);
-        mediaFilter.addEventListener('change', filterAndSortMessages);
+        function getTotalPages() {
+            return Math.max(1, Math.ceil(filteredMessages.length / pageSize));
+        }
         
+        function generateMessageHTML(msg) {
+            const contentHtml = msg.content && msg.content.trim() ? 
+                `<div class="message-content">"${msg.content}"</div>` : '';
+            
+            const mediaHtml = msg.media_urls.length > 0 ? 
+                `<div class="media-grid">${msg.media_urls.map(generateMediaHTML).join('')}</div>` : '';
+            
+            return `
+                <div class="message">
+                    <div class="message-header">
+                        <div class="message-info">
+                            <div class="channel-tag">#${msg.channel}</div>
+                            <div class="message-date">${msg.readable_date}</div>
+                            <div class="reaction-badge">
+                                <span>${msg.emoji_used}</span>
+                                <span>${msg.reaction_count}</span>
+                            </div>
+                        </div>
+                        <a href="${msg.jump_url}" target="_blank" class="jump-link">Ouvrir le message</a>
+                    </div>
+                    ${contentHtml}
+                    ${mediaHtml}
+                    <div class="message-id">ID: ${msg.message_id}</div>
+                </div>
+            `;
+        }
+        
+        function generateMediaHTML(url) {
+            // Comprehensive video detection
+            const videoExtensions = /\.(mp4|mov|webm|avi|mkv|flv|m4v|3gp|wmv|ogv)$/i;
+            const hasVideoExtension = videoExtensions.test(url);
+            const isDiscordAttachment = url.includes('cdn.discordapp.com/attachments/');
+            
+            // Check if Discord attachment might be a video even without clear extension
+            const potentialVideo = isDiscordAttachment && (
+                url.includes('.mp4') || 
+                url.includes('.mov') || 
+                url.includes('.webm') ||
+                url.includes('.avi') ||
+                url.includes('video')
+            );
+            
+            const isVideo = hasVideoExtension || potentialVideo;
+            const badge = isVideo ? 'VIDÉO' : 'IMAGE';
+            
+            console.log('Analyzing media:', {
+                url: url,
+                hasVideoExtension: hasVideoExtension,
+                isDiscordAttachment: isDiscordAttachment,
+                potentialVideo: potentialVideo,
+                finalDecision: isVideo
+            });
+            
+            if (isVideo) {
+                return `
+                    <div class="media-item">
+                        <video controls preload="metadata" style="width: 100%; height: 200px; object-fit: cover;"
+                               onloadstart="console.log('Video loading started:', this.src)"
+                               onloadeddata="console.log('Video data loaded:', this.src)"
+                               onerror="console.error('Video failed to load:', this.src); this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <source src="${url}" type="video/mp4">
+                            <source src="${url}" type="video/webm">
+                            <source src="${url}" type="video/quicktime">
+                            <source src="${url}" type="video/x-msvideo">
+                            Votre navigateur ne supporte pas la balise vidéo.
+                        </video>
+                        <div style="display: none; padding: 10px; text-align: center; background: #f0f0f0;">
+                            <p>⚠️ Erreur de chargement de la vidéo</p>
+                            <a href="${url}" target="_blank" style="color: #4a90e2;">Ouvrir dans un nouvel onglet</a>
+                        </div>
+                        <div class="media-badge">${badge}</div>
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="media-item">
+                        <img src="${url}" alt="Media" onclick="openModal(this.src)" 
+                             onload="console.log('Image loaded:', this.src)"
+                             onerror="console.error('Image failed to load:', this.src); this.parentElement.style.display='none'"
+                             style="width: 100%; height: 200px; object-fit: cover; cursor: pointer;">
+                        <div class="media-badge">${badge}</div>
+                    </div>
+                `;
+            }
+        }
+        
+        // Modal functions
         function openModal(src) {
             document.getElementById('imageModal').style.display = 'block';
             document.getElementById('modalImage').src = src;
@@ -922,6 +620,9 @@
             const modal = document.getElementById('imageModal');
             if (event.target == modal) closeModal();
         }
+        
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', loadData);
     </script>
 </body>
 </html>

@@ -4,7 +4,7 @@ import asyncio
 import discord
 from typing import List, Tuple, Set
 
-from config import TOKEN, MAX_CONCURRENT_CHANNELS, FILTER_CHANNEL_ID_INT, EMOJIS, BATCH_SIZE, RATE_LIMIT_DELAY
+import config
 from core.scanner import scan_channel
 from utils.progress import load_progress, save_progress, cleanup_progress
 from utils.export import export_to_csv, generate_html
@@ -28,8 +28,14 @@ class ReactionBot:
     
     async def on_ready(self):
         """Handle bot ready event."""
+        # Reload configuration to get latest .env values
+        config.reload_config()
+        
         print(f"Logged in as {self.client.user} (id={self.client.user.id})")
-        print(f"🎯 Searching for reactions: {', '.join(EMOJIS)}")
+        print(f"🎯 Searching for messages with reactions: {', '.join(config.EMOJIS)}")
+        print(f"📊 Will find ALL messages with these reactions (not user-specific)")
+        if config.CUTOFF:
+            print(f"📅 Only scanning messages after: {config.CUTOFF}")
         print()
         
         # Load previous progress
@@ -49,12 +55,12 @@ class ReactionBot:
     
     async def _scan_all_channels(self):
         """Scan all target channels concurrently."""
-        semaphore = asyncio.Semaphore(MAX_CONCURRENT_CHANNELS)
+        semaphore = asyncio.Semaphore(config.MAX_CONCURRENT_CHANNELS)
         tasks = []
         total_channels = 0
         
         for guild in self.client.guilds:
-            targets = [ch for ch in guild.text_channels if channel_is_target(ch, FILTER_CHANNEL_ID_INT)]
+            targets = [ch for ch in guild.text_channels if channel_is_target(ch, config.FILTER_CHANNEL_ID_INT)]
             if not targets:
                 continue
             
@@ -67,8 +73,8 @@ class ReactionBot:
                     total_channels += 1
         
         if tasks:
-            print(f"🚀 Processing {total_channels} channels with up to {MAX_CONCURRENT_CHANNELS} concurrent...")
-            print(f"⚙️  Settings: batch_size={BATCH_SIZE}, rate_limit_delay={RATE_LIMIT_DELAY}s")
+            print(f"🚀 Processing {total_channels} channels with up to {config.MAX_CONCURRENT_CHANNELS} concurrent...")
+            print(f"⚙️  Settings: batch_size={config.BATCH_SIZE}, rate_limit_delay={config.RATE_LIMIT_DELAY}s")
             print()
             
             await asyncio.gather(*tasks, return_exceptions=True)
@@ -85,7 +91,8 @@ class ReactionBot:
         print(f"   📄 CSV: my_reacted_messages.csv")
         print(f"   🌐 Interactive HTML: my_reacted_messages.html")
         print(f"   💡 Open my_reacted_messages.html in your browser to view messages interactively!")
+        print(f"   🔍 Found messages with {', '.join(config.EMOJIS)} reactions from all users")
     
     def run(self):
         """Start the bot."""
-        self.client.run(TOKEN)
+        self.client.run(config.TOKEN)
