@@ -7,9 +7,7 @@ __pycache__/
 *.pyd
 
 # Output files
-my_reacted_messages.csv
-my_reacted_messages.html
-messages_data.json
-scan_progress.json
-run.py.backup
+*.csv
+*.html
+*.json
 
