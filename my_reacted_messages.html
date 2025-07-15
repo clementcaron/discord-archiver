@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Discord Reacted Messages (🤣)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .controls {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .filter-group input, .filter-group select {
+            padding: 10px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-group input:focus, .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .messages-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .message-item {
+            padding: 20px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+        
+        .message-item:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+        
+        .message-item:last-child {
+            border-bottom: none;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .message-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .message-channel {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .message-date {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .message-content {
+            background: rgba(102, 126, 234, 0.08);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-style: italic;
+            border-left: 3px solid #667eea;
+        }
+        
+        .message-content.empty {
+            display: none;
+        }
+        
+        .reaction-info {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        
+        .reaction-emoji {
+            margin-right: 4px;
+        }
+        
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .media-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f5f5f5;
+        }
+        
+        .media-item img, .media-item video {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+            border-radius: 8px;
+        }
+        
+        .media-item img {
+            cursor: pointer;
+        }
+        
+        .media-item img:hover {
+            transform: scale(1.05);
+        }
+        
+        .media-item video:hover {
+            transform: scale(1.02);
+        }
+        
+        .media-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+        }
+        
+        .jump-button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .jump-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+            font-size: 18px;
+        }
+        
+        .emoji {
+            font-size: 1.5em;
+            margin: 0 10px;
+        }
+        
+        .message-id {
+            color: #999;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        /* Modal for full-size images */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+        }
+        
+        .modal-content {
+            margin: auto;
+            display: block;
+            width: 80%;
+            max-width: 700px;
+            max-height: 80%;
+            object-fit: contain;
+        }
+        
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 768px) {
+            .message-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .media-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span class="emoji">🤣</span> My Discord Reactions <span class="emoji">🤣</span></h1>
+            <p>7 messages I reacted to with 🤣</p>
+        </div>
+        
+        <div class="controls">
+            <div class="filter-group">
+                <label for="search">🔍 Search:</label>
+                <input type="text" id="search" placeholder="Search by channel, date, or content...">
+                
+                <label for="channel-filter">📁 Channel:</label>
+                <select id="channel-filter">
+                    <option value="">All Channels</option>
+                    <option value="⚡┃général">⚡┃général</option>
+                </select>
+                
+                <label for="sort-order">📅 Sort:</label>
+                <select id="sort-order">
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="channel">By Channel</option>
+                </select>
+                
+                <label for="media-filter">🖼️ Media:</label>
+                <select id="media-filter">
+                    <option value="">All Messages</option>
+                    <option value="with-media">With Media Only</option>
+                    <option value="text-only">Text Only</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="messages-container">
+            <div id="messages-list">
+                
+                <div class="message-item" data-channel="⚡┃général" data-date="2025-07-14 22:20" data-content="" data-has-media="true">
+                    <div class="message-header">
+                        <div class="message-meta">
+                            <div class="message-channel">#⚡┃général</div>
+                            <div class="message-date">📅 2025-07-14 22:20</div>
+                            <div class="reaction-info">
+                                <span class="reaction-emoji">🤣</span>
+                                <span>4</span>
+                            </div>
+                        </div>
+                        <a href="https://discord.com/channels/343703095609524245/343703095609524245/1394443583615930419" target="_blank" class="jump-button">🔗 Open Message</a>
+                    </div>
+                    
+                    
+                    
+                    
+                    <div class="media-grid">
+                        
+                        <div class="media-item">
+                            <video controls style="width: 100%; height: 120px; object-fit: cover;" preload="metadata">
+                                    <source src="https://cdn.discordapp.com/attachments/343703095609524245/1394443583469256734/IMG_5975.mov?ex=6876d449&is=687582c9&hm=fcb2131d2b8b6e1b1319e84f9fb40c9f579155ce893caf079eade27176f75eb3&" type="video/mp4">
+                                    <source src="https://cdn.discordapp.com/attachments/343703095609524245/1394443583469256734/IMG_5975.mov?ex=6876d449&is=687582c9&hm=fcb2131d2b8b6e1b1319e84f9fb40c9f579155ce893caf079eade27176f75eb3&" type="video/webm">
+                                    <source src="https://cdn.discordapp.com/attachments/343703095609524245/1394443583469256734/IMG_5975.mov?ex=6876d449&is=687582c9&hm=fcb2131d2b8b6e1b1319e84f9fb40c9f579155ce893caf079eade27176f75eb3&" type="video/quicktime">
+                                    Your browser does not support the video tag.
+                                </video>
+                            <div class="media-badge">🎥</div>
+                        </div>
+                        
+                    </div>
+                    
+                    
+                    <div class="message-id">ID: 1394443583615930419</div>
+                </div>
+                
+                <div class="message-item" data-channel="⚡┃général" data-date="2025-07-14 22:17" data-content="" data-has-media="true">
+                    <div class="message-header">
+                        <div class="message-meta">
+                            <div class="message-channel">#⚡┃général</div>
+                            <div class="message-date">📅 2025-07-14 22:17</div>
+                            <div class="reaction-info">
+                                <span class="reaction-emoji">🤣</span>
+                                <span>1</span>
+                            </div>
+                        </div>
+                        <a href="https://discord.com/channels/343703095609524245/343703095609524245/1394442731706646662" target="_blank" class="jump-button">🔗 Open Message</a>
+                    </div>
+                    
+                    
+                    
+                    
+                    <div class="media-grid">
+                        
+                        <div class="media-item">
+                            <img src="https://cdn.discordapp.com/attachments/343703095609524245/1394442731870228541/Penis-de-table-Nouvelle-edition-Tome-1.png?ex=6876d37e&is=687581fe&hm=2e96730a6fd673c2839f79139c744867bc708c004aae2da278222d0bd55bb033&" alt="Media" onclick="openModal(this.src)" onerror="this.parentElement.style.display='none'" style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
+                            <div class="media-badge">🖼️</div>
+                        </div>
+                        
+                    </div>
+                    
+                    
+                    <div class="message-id">ID: 1394442731706646662</div>
+                </div>
+                
+                <div class="message-item" data-channel="⚡┃général" data-date="2025-07-14 21:07" data-content="https://fixvx.com/thexfilesj/status/1944829558324146331" data-has-media="true">
+                    <div class="message-header">
+                        <div class="message-meta">
+                            <div class="message-channel">#⚡┃général</div>
+                            <div class="message-date">📅 2025-07-14 21:07</div>
+                            <div class="reaction-info">
+                                <span class="reaction-emoji">🤣</span>
+                                <span>1</span>
+                            </div>
+                        </div>
+                        <a href="https://discord.com/channels/343703095609524245/343703095609524245/1394425080716591124" target="_blank" class="jump-button">🔗 Open Message</a>
+                    </div>
+                    
+                    
+                    <div class="message-content">
+                        "https://fixvx.com/thexfilesj/status/1944829558324146331"
+                    </div>
+                    
+                    
+                    
+                    <div class="media-grid">
+                        
+                        <div class="media-item">
+                            <img src="https://vxtwitter.com/tvid/amplify_video/1944829547431460865/vid/avc1/576x788/v6uwelI4sr0Jv-rQ" alt="Media" onclick="openModal(this.src)" onerror="this.parentElement.style.display='none'" style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
+                            <div class="media-badge">🖼️</div>
+                        </div>
+                        
+                        <div class="media-item">
+                            <img src="https://pbs.twimg.com/amplify_video_thumb/1944829547431460865/img/9apZ1X7BOzqlMD3J.jpg" alt="Media" onclick="openModal(this.src)" onerror="this.parentElement.style.display='none'" style="width: 100%; height: 120px; object-fit: cover; cursor: pointer;">
+                            <div class="media-badge">🖼️</div>
+                        </div>
+                        
+                    </div>
+                    
+                    
+                    <div class="message-id">ID: 1394425080716591124</div>
+                </div>
+                
+                <div class="message-item" data-channel="⚡┃général" data-date="2025-07-14 13:53" data-content="MDRRRRRRRRR alors" data-has-media="false">
+                    <div class="message-header">
+                        <div class="message-meta">
+                            <div class="message-channel">#⚡┃général</div>
+                            <div class="message-date">📅 2025-07-14 13:53</div>
+                            <div class="reaction-info">
+                                <span class="reaction-emoji">🤣</span>
+                                <span>1</span>
+                            </div>
+                        </div>
+                        <a href="https://discord.com/channels/343703095609524245/343703095609524245/1394315959954833558" target="_blank" class="jump-button">🔗 Open Message</a>
+                    </div>
+                    
+                    
+                    <div class="message-content">
+                        "MDRRRRRRRRR alors"
+                    </div>
+                    
+                    
+                    
+                    
+                    <div class="message-id">ID: 1394315959954833558</div>
+                </div>
+                
+                <div class="message-item" data-channel="⚡┃général" data-date="2025-07-14 13:24" data-content="mais y'a personne de dispo ou quoi là !!!🛑🛑🛑 ARRETEZ DE VOUS BRANLER 😘🍆🍆💦💦 et REMATCH ⚽" data-has-media="false">
+                    <div class="message-header">
+                        <div class="message-meta">
+                            <div class="message-channel">#⚡┃général</div>
+                            <div class="message-date">📅 2025-07-14 13:24</div>
+                            <div class="reaction-info">
+                                <span class="reaction-emoji">🤣</span>
+                                <span>1</span>
+                            </div>
+                        </div>
+                        <a href="https://discord.com/channels/343703095609524245/343703095609524245/1394308571016986666" target="_blank" class="jump-button">🔗 Open Message</a>
+                    </div>
+                    
+                    
+                    <div class="message-content">
+                        "mais y'a personne de dispo ou quoi là !!!🛑🛑🛑 ARRETEZ DE VOUS BRANLER 😘🍆🍆💦💦 et REMATCH ⚽"
+                    </div>
+                    
+                    
+                    
+                    
+                    <div class="message-id">ID: 1394308571016986666</div>
+                </div>
+                
+                <div class="message-item" data-channel="⚡┃général" data-date="2025-07-14 12:23" data-content="bizarre..." data-has-media="false">
+                    <div class="message-header">
+                        <div class="message-meta">
+                            <div class="message-channel">#⚡┃général</div>
+                            <div class="message-date">📅 2025-07-14 12:23</div>
+                            <div class="reaction-info">
+                                <span class="reaction-emoji">🤣</span>
+                                <span>1</span>
+                            </div>
+                        </div>
+                        <a href="https://discord.com/channels/343703095609524245/343703095609524245/1394293193670918269" target="_blank" class="jump-button">🔗 Open Message</a>
+                    </div>
+                    
+                    
+                    <div class="message-content">
+                        "bizarre..."
+                    </div>
+                    
+                    
+                    
+                    
+                    <div class="message-id">ID: 1394293193670918269</div>
+                </div>
+                
+                <div class="message-item" data-channel="⚡┃général" data-date="2025-07-14 11:27" data-content="" data-has-media="true">
+                    <div class="message-header">
+                        <div class="message-meta">
+                            <div class="message-channel">#⚡┃général</div>
+                            <div class="message-date">📅 2025-07-14 11:27</div>
+                            <div class="reaction-info">
+                                <span class="reaction-emoji">🤣</span>
+                                <span>1</span>
+                            </div>
+                        </div>
+                        <a href="https://discord.com/channels/343703095609524245/343703095609524245/1394279209807118369" target="_blank" class="jump-button">🔗 Open Message</a>
+                    </div>
+                    
+                    
+                    
+                    
+                    <div class="media-grid">
+                        
+                        <div class="media-item">
+                            <video controls style="width: 100%; height: 120px; object-fit: cover;" preload="metadata">
+                                    <source src="https://cdn.discordapp.com/attachments/343703095609524245/1394279209714716772/AQPZVgvbR8KuqgmNb4nel0qhsr5ptipoeECLsfcSaknMmQUCys9D6t0RGQxocPr5tbG6HxLxygM3VQDNauBi5XRdse-idUXD.mp4?ex=6876e3f4&is=68759274&hm=70433c0a1d6e11ef331648ab2fedb392864a0753c578d5f0eb17d2fbbca44108&" type="video/mp4">
+                                    <source src="https://cdn.discordapp.com/attachments/343703095609524245/1394279209714716772/AQPZVgvbR8KuqgmNb4nel0qhsr5ptipoeECLsfcSaknMmQUCys9D6t0RGQxocPr5tbG6HxLxygM3VQDNauBi5XRdse-idUXD.mp4?ex=6876e3f4&is=68759274&hm=70433c0a1d6e11ef331648ab2fedb392864a0753c578d5f0eb17d2fbbca44108&" type="video/webm">
+                                    <source src="https://cdn.discordapp.com/attachments/343703095609524245/1394279209714716772/AQPZVgvbR8KuqgmNb4nel0qhsr5ptipoeECLsfcSaknMmQUCys9D6t0RGQxocPr5tbG6HxLxygM3VQDNauBi5XRdse-idUXD.mp4?ex=6876e3f4&is=68759274&hm=70433c0a1d6e11ef331648ab2fedb392864a0753c578d5f0eb17d2fbbca44108&" type="video/quicktime">
+                                    Your browser does not support the video tag.
+                                </video>
+                            <div class="media-badge">🎥</div>
+                        </div>
+                        
+                    </div>
+                    
+                    
+                    <div class="message-id">ID: 1394279209807118369</div>
+                </div>
+                
+            </div>
+            <div id="no-results" class="no-results" style="display: none;">
+                <p>🔍 No messages found matching your filters</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for full-size images -->
+    <div id="imageModal" class="modal">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
+    
+    <script>
+        const searchInput = document.getElementById('search');
+        const channelFilter = document.getElementById('channel-filter');
+        const sortOrder = document.getElementById('sort-order');
+        const mediaFilter = document.getElementById('media-filter');
+        const messagesList = document.getElementById('messages-list');
+        const noResults = document.getElementById('no-results');
+        
+        let allMessages = Array.from(document.querySelectorAll('.message-item'));
+        
+        function filterAndSortMessages() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const selectedChannel = channelFilter.value;
+            const sortBy = sortOrder.value;
+            const mediaFilterValue = mediaFilter.value;
+            
+            // Filter messages
+            let filteredMessages = allMessages.filter(msg => {
+                const channelMatch = !selectedChannel || msg.dataset.channel === selectedChannel;
+                const searchMatch = !searchTerm || 
+                    msg.dataset.channel.toLowerCase().includes(searchTerm) ||
+                    msg.dataset.date.toLowerCase().includes(searchTerm) ||
+                    msg.dataset.content.toLowerCase().includes(searchTerm);
+                
+                const mediaMatch = mediaFilterValue === '' || 
+                    (mediaFilterValue === 'with-media' && msg.dataset.hasMedia === 'true') ||
+                    (mediaFilterValue === 'text-only' && msg.dataset.hasMedia === 'false');
+                
+                return channelMatch && searchMatch && mediaMatch;
+            });
+            
+            // Sort messages
+            filteredMessages.sort((a, b) => {
+                if (sortBy === 'newest') {
+                    return new Date(b.dataset.date) - new Date(a.dataset.date);
+                } else if (sortBy === 'oldest') {
+                    return new Date(a.dataset.date) - new Date(b.dataset.date);
+                } else if (sortBy === 'channel') {
+                    return a.dataset.channel.localeCompare(b.dataset.channel);
+                }
+                return 0;
+            });
+            
+            // Clear and repopulate
+            messagesList.innerHTML = '';
+            
+            if (filteredMessages.length === 0) {
+                noResults.style.display = 'block';
+            } else {
+                noResults.style.display = 'none';
+                filteredMessages.forEach(msg => messagesList.appendChild(msg));
+            }
+        }
+        
+        searchInput.addEventListener('input', filterAndSortMessages);
+        channelFilter.addEventListener('change', filterAndSortMessages);
+        sortOrder.addEventListener('change', filterAndSortMessages);
+        mediaFilter.addEventListener('change', filterAndSortMessages);
+        
+        // Modal functions
+        function openModal(src) {
+            document.getElementById('imageModal').style.display = 'block';
+            document.getElementById('modalImage').src = src;
+        }
+        
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('imageModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>
