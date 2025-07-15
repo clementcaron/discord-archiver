@@ -8,11 +8,9 @@ New in this version
 * **Channel filter** – set *one* of these variables in your `.env` to limit the
   sweep to a single channel:
 
-    FILTER_CHANNEL_ID=123456789012345678      # precise, recommended
-    FILTER_CHANNEL_NAME=⚡┃général             # falls back to name match
+    FILTER_CHANNEL_ID=123456789012345678      
 
-  Leave both unset to scan every text channel the bot can read (previous
-  behaviour).
+  Leave unset to scan every text channel the bot can read.
 
 Quick‑start
 ===========
@@ -29,7 +27,7 @@ Quick‑start
 
 2.  Install deps once:
 
-        pip install python-dotenv "discord.py>=2.4" tqdm
+        pip install -r requirements.txt
 
 3.  Run it:
 
