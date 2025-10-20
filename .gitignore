@@ -1,13 +1,24 @@
+# Python
 .venv/
-.env
-
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 
-# Output files
-*.csv
-*.html
-*.json
+# Environment
+.env
+
+# Archive data (exclude from git)
+archive_data/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
 

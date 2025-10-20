@@ -1,88 +1,281 @@
-# Discord Reaction Scanner
+# Discord Channel Archiver
 
-A fast, optimized tool to scan Discord servers for messages with specific emoji reactions. Get your data in CSV format and browse it with an interactive HTML interface.
+Archive Discord channels to a PostgreSQL database for RAG (Retrieval-Augmented Generation) or analysis.
 
 ## Features
 
-- 🚀 **Fast & Optimized**: Concurrent scanning with smart pre-filtering
-- 📊 **Multiple Formats**: Export to CSV and interactive HTML with pagination
-- 🎯 **Multiple Emojis**: Search for multiple reaction types at once
-- 🔄 **Resumable**: Interrupted scans can be resumed
-- 📱 **Responsive**: Mobile-friendly HTML interface with dynamic loading
-- 🎥 **Media Support**: Proper handling of images and videos
-- ⚡ **Efficient**: Only processes messages that have the target reactions
+- 📦 **Complete archival**: Messages, attachments, threads, replies, reactions
+- �� **PostgreSQL database**: Production-ready with full-text search
+- 📥 **Inline downloads**: Attachments downloaded as messages are processed
+- ✅ **Data validation**: Quality checks and sanitization for RAG use
+- 🔄 **Resume capability**: Automatic checkpoints every 1000 messages
+- 📊 **Real-time progress**: Shows download percentages and speed
+- �� **Query interface**: CLI tool for exploring archived data
+
+---
 
 ## Quick Start
 
-### 1. Install Dependencies
+### 1. Install PostgreSQL
+
 ```bash
+# Ubuntu/Debian
+sudo apt update
+sudo apt install postgresql postgresql-contrib
+
+# macOS
+brew install postgresql@15
+
+# Verify installation
+psql --version
+```
+
+### 2. Setup Database
+
+```bash
+# Create database and user
+sudo -u postgres psql
+
+-- In PostgreSQL prompt:
+CREATE DATABASE discord_archive;
+CREATE USER discord_user WITH ENCRYPTED PASSWORD 'your_secure_password';
+GRANT ALL PRIVILEGES ON DATABASE discord_archive TO discord_user;
+\c discord_archive
+GRANT ALL ON SCHEMA public TO discord_user;
+\q
+```
+
+### 3. Setup Project
+
+```bash
+# Clone and navigate
+cd discord-bot
+
+# Create virtual environment
+python3 -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+
+# Install dependencies
 pip install -r requirements.txt
+
+# Configure environment
+cp .env.example .env
+# Edit .env with your credentials
 ```
 
-### 2. Configure Bot
-Create a `.env` file:
-```env
-DISCORD_TOKEN=your_bot_token_here
-EMOJI=😂,🤣,😆
-```
-
-### 3. Run
-```bash
-python main.py
-```
-
-## Configuration Options
-
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `DISCORD_TOKEN` | Your Discord bot token | `your_token_here` |
-| `EMOJI` | Emoji(s) to search for | `😂` or `😂,🤣,😆` |
-| `FILTER_CHANNEL_ID` | Scan only specific channel (optional) | `123456789012345678` |
-| `CUTOFF` | Ignore messages before this date (optional) | `2024-01-01T00:00:00+00:00` |
-| `BATCH_SIZE` | Messages per batch (performance) | `100` |
-| `MAX_CONCURRENT_CHANNELS` | Concurrent channel limit | `3` |
-| `RATE_LIMIT_DELAY` | Delay between batches in seconds | `0.5` |
-
-## Getting Discord Bot Token
+### 4. Get Discord Bot Token
 
 1. Go to [Discord Developer Portal](https://discord.com/developers/applications)
 2. Create a new application
 3. Go to "Bot" section and create a bot
-4. Copy the token to your `.env` file
-5. Invite the bot to your server with "Read Message History" permission
+4. Copy the token and paste it in `.env` as `DISCORD_TOKEN`
+5. Enable "Message Content Intent" under Privileged Gateway Intents
+6. Invite bot to your server with permissions: `Read Messages`, `Read Message History`
 
-## Output Files
+### 5. Get Channel IDs
 
-- `my_reacted_messages.csv` - Raw data in spreadsheet format
-- `my_reacted_messages.html` - Interactive web interface
-- `scan_progress.json` - Progress file (auto-deleted when complete)
+1. Enable Developer Mode in Discord (Settings → Advanced → Developer Mode)
+2. Right-click on a channel → Copy Channel ID
+3. Add to `.env` as `CHANNEL_IDS=123456789012345678`
 
-## Project Structure
+### 6. Initialize Database
 
-```
-discord-bot/
-├── main.py                    # Entry point
-├── config.py                  # Configuration loader
-├── requirements.txt           # Dependencies
-├── core/
-│   ├── bot.py                # Main bot client
-│   └── scanner.py            # Channel scanning logic
-└── utils/
-    ├── export.py             # CSV/HTML export
-    ├── message_processor.py  # Message processing
-    └── progress.py           # Progress management
+```bash
+# Create database schema
+python3 setup.py
 ```
 
-## Performance Tips
+### 7. Start Archiving
 
-- Increase `MAX_CONCURRENT_CHANNELS` for faster scanning (but watch rate limits)
-- Decrease `RATE_LIMIT_DELAY` for speed (increase if you hit rate limits)
-- Use `FILTER_CHANNEL_ID` to scan specific channels only
-- Set `CUTOFF` to limit scan timeframe
+```bash
+# Archive channels specified in .env
+python3 main.py
 
-## Troubleshooting
+# Or specify channels directly
+python3 main.py --channel 123456789012345678
 
-- **Permission errors**: Make sure bot has "Read Message History" permission
-- **Rate limit errors**: Increase `RATE_LIMIT_DELAY` or decrease `MAX_CONCURRENT_CHANNELS`
-- **Large servers**: Use `FILTER_CHANNEL_ID` to scan specific channels
-- **Old messages**: Set `CUTOFF` to reduce scan scope
+# Archive multiple channels
+python3 main.py --channel 111111111 222222222 333333333
+```
+
+---
+
+## Configuration
+
+### Environment Variables (.env)
+
+```bash
+# ==================== REQUIRED ====================
+DISCORD_TOKEN=your_bot_token_here
+CHANNEL_IDS=123456789012345678
+
+# PostgreSQL Connection
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+POSTGRES_DATABASE=discord_archive
+POSTGRES_USER=discord_user
+POSTGRES_PASSWORD=your_secure_password
+
+# ==================== ARCHIVING OPTIONS ====================
+DOWNLOAD_MEDIA=true              # Download attachments (images, videos, files)
+MAX_FILE_SIZE_MB=100             # Skip files larger than this (MB)
+BATCH_SIZE=100                   # Messages per API call (max 100)
+CONCURRENT_DOWNLOADS=5           # Parallel downloads
+RATE_LIMIT_DELAY=0.5             # Delay between API calls (seconds)
+
+# ==================== PERFORMANCE ====================
+SAVE_PROGRESS_EVERY=1000         # Checkpoint interval
+RESUME_FROM_LAST=true            # Resume from last checkpoint
+LOG_LEVEL=INFO                   # DEBUG, INFO, WARNING, ERROR
+```
+
+---
+
+## Usage
+
+### Archive Commands
+
+```bash
+# Basic archiving
+python3 main.py
+
+# Specific channels
+python3 main.py --channel 123456789
+
+# Multiple channels
+python3 main.py --channel 111111111 222222222
+
+# Start fresh (ignore checkpoints)
+python3 main.py --no-resume
+
+# Debug mode
+python3 main.py --log-level DEBUG
+
+# View statistics
+python3 main.py --stats
+```
+
+### Direct Database Access
+
+```bash
+# Connect to database
+psql -h localhost -U discord_user -d discord_archive
+
+# List all tables
+\dt
+
+# Show table structure
+\d messages
+\d attachments
+\d archive_progress
+
+# View table sizes
+\dt+
+
+# Count records
+SELECT COUNT(*) FROM messages;
+SELECT COUNT(*) FROM attachments;
+
+# View recent messages
+SELECT author_name, content, timestamp 
+FROM messages 
+ORDER BY timestamp DESC 
+LIMIT 10;
+
+# Exit psql
+\q
+```
+
+---
+
+## Database Schema
+
+### Messages Table
+
+Stores all Discord messages with comprehensive metadata.
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `id` | BIGINT | Discord message ID (primary key) |
+| `channel_id` | BIGINT | Channel ID |
+| `channel_name` | TEXT | Channel name |
+| `guild_id` | BIGINT | Server ID |
+| `guild_name` | TEXT | Server name |
+| `author_id` | BIGINT | User ID |
+| `author_name` | TEXT | Username |
+| `author_display_name` | TEXT | Display name |
+| `content` | TEXT | Message text (sanitized) |
+| `content_length` | INTEGER | Character count |
+| `has_media` | BOOLEAN | Has attachments |
+| `has_links` | BOOLEAN | Contains URLs |
+| `timestamp` | TIMESTAMP | Message creation time |
+| `edited_timestamp` | TIMESTAMP | Last edit time |
+| `thread_id` | BIGINT | Thread ID (if in thread) |
+| `thread_name` | TEXT | Thread name |
+| `is_thread_starter` | BOOLEAN | Starts a thread |
+| `reference_message_id` | BIGINT | Replied-to message ID |
+| `reference_channel_id` | BIGINT | Replied-to channel ID |
+| `reaction_count` | INTEGER | Total reactions |
+| `is_pinned` | BOOLEAN | Pinned message |
+| `is_valid` | BOOLEAN | Passed validation |
+| `validation_errors` | TEXT | Validation error details |
+| `archived_at` | TIMESTAMP | Archive timestamp |
+
+**Indexes**: `id`, `channel_id`, `author_id`, `timestamp`, `thread_id`, `reference_message_id`
+
+### Attachments Table
+
+Stores file metadata and local paths for downloaded attachments.
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `id` | SERIAL | Auto-increment ID |
+| `message_id` | BIGINT | Foreign key to messages |
+| `filename` | TEXT | Original filename |
+| `original_url` | TEXT | Discord CDN URL |
+| `local_path` | TEXT | Local file path |
+| `content_type` | TEXT | MIME type |
+| `file_extension` | TEXT | File extension |
+| `size_bytes` | BIGINT | File size |
+| `width` | INTEGER | Image/video width |
+| `height` | INTEGER | Image/video height |
+| `downloaded` | BOOLEAN | Download status |
+| `download_error` | TEXT | Error message |
+| `checksum` | TEXT | SHA256 checksum |
+
+**Indexes**: `message_id`, `content_type`, `downloaded`
+
+### Archive Progress Table
+
+Tracks archiving progress per channel for resume capability.
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `id` | SERIAL | Auto-increment ID |
+| `channel_id` | BIGINT | Channel ID (unique) |
+| `channel_name` | TEXT | Channel name |
+| `guild_name` | TEXT | Server name |
+| `oldest_message_id` | BIGINT | Oldest archived message |
+| `newest_message_id` | BIGINT | Newest archived message |
+| `total_messages` | INTEGER | Total messages archived |
+| `valid_messages` | INTEGER | Valid messages |
+| `invalid_messages` | INTEGER | Invalid messages |
+| `total_attachments` | INTEGER | Total attachments |
+| `downloaded_attachments` | INTEGER | Downloaded attachments |
+| `started_at` | TIMESTAMP | Archive start time |
+| `completed_at` | TIMESTAMP | Archive completion time |
+| `status` | TEXT | 'in_progress', 'completed', 'failed' |
+| `error_message` | TEXT | Error details |
+
+---
+
+## How It Works
+
+1. **Batch Fetching**: Retrieves messages in batches (100 per API call)
+2. **Validation**: Validates message data quality for RAG use
+3. **Sanitization**: Cleans text (removes mentions, formatting)
+4. **Inline Downloads**: Downloads each attachment immediately after processing message
+5. **Checksum Verification**: SHA256 hash for file integrity
+6. **Database Insertion**: Stores message and attachment metadata in PostgreSQL
+7. **Progress Checkpoints**: Saves state every 1000 messages
+8. **Resume**: Continues from last checkpoint if interrupted
