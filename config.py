@@ -82,6 +82,9 @@ def reload_config():
 # Load configuration
 reload_config()
 
+# Runtime flags (set by main.py)
+VERBOSE_LOGGING = False
+
 # Constants
 DISCORD_MESSAGE_LIMIT = 100
 DISCORD_RATE_LIMIT = 50

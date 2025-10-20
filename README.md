@@ -136,8 +136,11 @@ LOG_LEVEL=INFO                   # DEBUG, INFO, WARNING, ERROR
 ### Archive Commands
 
 ```bash
-# Basic archiving
+# Basic archiving (clean output with progress bar)
 python3 main.py
+
+# Verbose mode (detailed logging with timestamps)
+python3 main.py --verbose
 
 # Specific channels
 python3 main.py --channel 123456789
@@ -148,11 +151,46 @@ python3 main.py --channel 111111111 222222222
 # Start fresh (ignore checkpoints)
 python3 main.py --no-resume
 
-# Debug mode
-python3 main.py --log-level DEBUG
+# Debug mode with verbose logging
+python3 main.py --log-level DEBUG --verbose
 
 # View statistics
 python3 main.py --stats
+```
+
+### Output Modes
+
+**Normal mode** (default): Clean output with progress bars
+```
+══════════════════════════════════════════════════════════════════════
+🤖 Discord Archiver
+══════════════════════════════════════════════════════════════════════
+📋 Channels: 1
+💾 Database: localhost/discord_archive
+📁 Media: ./archive_data/media
+══════════════════════════════════════════════════════════════════════
+
+🔗 Connected as: YourBot
+
+💾 Connecting to database...
+   Database: 231,234 total messages
+
+📂 Channel: #general
+   Existing: 231,234 messages
+   Resume: From message 1234567890
+📥 #general              |████████████████████| 5432/5432 [01:23<00:00, 65.2msg/s]
+──────────────────────────────────────────────────────────────────────
+✅ Archived 5,432 new messages
+📊 Total in database: 236,666 messages
+──────────────────────────────────────────────────────────────────────
+```
+
+**Verbose mode** (`--verbose`): Detailed logging with timestamps
+```
+2025-10-20 15:30:45 - main - INFO - 🚀 Starting Discord Archiver
+2025-10-20 15:30:45 - core.bot - INFO - 📂 Initializing database...
+2025-10-20 15:30:46 - core.archiver - INFO - 📁 Resuming from message ID: 1234567890
+...
 ```
 
 ### Direct Database Access

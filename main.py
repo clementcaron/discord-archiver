@@ -32,9 +32,16 @@ import config
 from core.bot import DiscordArchiver
 
 
-def setup_logging(level: str = "INFO"):
-    """Configure logging"""
-    log_format = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+def setup_logging(level: str = "INFO", verbose: bool = False):
+    """Configure logging with verbosity support"""
+    # Set format based on verbosity
+    if verbose:
+        log_format = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    else:
+        # Simplified format for normal mode
+        log_format = '%(message)s'
+    
+    # Configure logging
     logging.basicConfig(
         level=getattr(logging, level.upper()),
         format=log_format,
@@ -43,6 +50,12 @@ def setup_logging(level: str = "INFO"):
             logging.FileHandler(config.ARCHIVE_PATH / 'archiver.log')
         ]
     )
+    
+    # Disable discord.py verbose logging unless in verbose mode
+    if not verbose:
+        logging.getLogger('discord').setLevel(logging.WARNING)
+        logging.getLogger('discord.http').setLevel(logging.WARNING)
+        logging.getLogger('discord.gateway').setLevel(logging.WARNING)
 
 
 def parse_args():
@@ -79,6 +92,12 @@ Examples:
         choices=['DEBUG', 'INFO', 'WARNING', 'ERROR'],
         default='INFO',
         help='Logging level (default: INFO)'
+    )
+    
+    parser.add_argument(
+        '--verbose', '-v',
+        action='store_true',
+        help='Enable verbose logging with timestamps and debug info'
     )
     
     parser.add_argument(
@@ -147,9 +166,12 @@ def main():
     """Main entry point"""
     args = parse_args()
     
-    # Setup logging
-    setup_logging(args.log_level)
+    # Setup logging with verbosity support
+    setup_logging(args.log_level, args.verbose)
     logger = logging.getLogger(__name__)
+    
+    # Store verbose flag globally for other modules to access
+    config.VERBOSE_LOGGING = args.verbose
     
     # Show stats and exit
     if args.stats:
@@ -170,12 +192,23 @@ def main():
         config.RESUME_FROM_LAST = False
         logger.info("🔄 Resume disabled - starting from beginning")
     
-    # Create and run archiver
-    logger.info(f"🚀 Starting Discord Archiver")
-    logger.info(f"📋 Channels to archive: {len(channel_ids)}")
-    logger.info(f"💾 Database: {config.POSTGRES_HOST}:{config.POSTGRES_PORT}/{config.POSTGRES_DATABASE}")
-    logger.info(f"📁 Media: {config.MEDIA_PATH}")
-    logger.info("")
+    # Clean startup message (non-verbose mode)
+    if not args.verbose:
+        print("=" * 70)
+        print("🤖 Discord Archiver")
+        print("=" * 70)
+        print(f"📋 Channels: {len(channel_ids)}")
+        print(f"💾 Database: {config.POSTGRES_HOST}/{config.POSTGRES_DATABASE}")
+        print(f"📁 Media: {config.MEDIA_PATH}")
+        print("=" * 70)
+        print()
+    else:
+        # Verbose startup
+        logger.info(f"🚀 Starting Discord Archiver")
+        logger.info(f"📋 Channels to archive: {len(channel_ids)}")
+        logger.info(f"💾 Database: {config.POSTGRES_HOST}:{config.POSTGRES_PORT}/{config.POSTGRES_DATABASE}")
+        logger.info(f"📁 Media: {config.MEDIA_PATH}")
+        logger.info("")
     
     archiver = DiscordArchiver()
     archiver.set_channels(channel_ids)

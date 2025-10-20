@@ -68,7 +68,12 @@ class ChannelArchiver:
         Returns:
             Dictionary with archiving statistics
         """
-        logger.info(f"🗂️  Starting archival of #{channel.name} (ID: {channel.id})")
+        verbose = config.VERBOSE_LOGGING
+        
+        if verbose:
+            logger.info(f"🗂️  Starting archival of #{channel.name} (ID: {channel.id})")
+        else:
+            print(f"📂 Channel: #{channel.name}")
         
         # Get existing message count from database
         cursor = self.db_manager.connection.cursor()
@@ -80,10 +85,13 @@ class ChannelArchiver:
         cursor.close()
         
         if existing_count > 0:
-            logger.info(f"📚 Found {existing_count:,} existing messages in database")
+            if verbose:
+                logger.info(f"📚 Found {existing_count:,} existing messages in database")
+            else:
+                print(f"   Existing: {existing_count:,} messages")
         
-        # Initialize progress tracker
-        self.tracker = ProgressTracker(channel.id, channel.name)
+        # Initialize progress tracker with existing count
+        self.tracker = ProgressTracker(channel.id, channel.name, existing_count)
         
         # Check if we should resume
         last_message_id = None
@@ -91,7 +99,10 @@ class ChannelArchiver:
             progress = self.db_ops.get_progress(channel.id)
             if progress and progress.get('newest_message_id'):
                 last_message_id = progress['newest_message_id']
-                logger.info(f"📁 Resuming from message ID: {last_message_id} (will fetch older messages)")
+                if verbose:
+                    logger.info(f"📁 Resuming from message ID: {last_message_id} (will fetch older messages)")
+                else:
+                    print(f"   Resume: From message {last_message_id}")
         
         # Initialize progress in database
         self.db_ops.init_progress(
@@ -103,18 +114,34 @@ class ChannelArchiver:
         
         # Fetch and process messages
         try:
+            # Start progress bar
+            self.tracker.start_progress_bar()
+            
             await self._fetch_messages(channel, after_message_id=last_message_id)
             
-            # Update final progress statistics from database (do this early in case threads take long)
+            # Close progress bar
+            self.tracker.close_progress_bar()
+            
+            # Update final progress statistics from database
             self._update_final_progress(channel.id)
+            
+            # Get final count
+            cursor = self.db_manager.connection.cursor()
+            cursor.execute(
+                "SELECT COUNT(*) as count FROM messages WHERE channel_id = %s",
+                (channel.id,)
+            )
+            final_count = cursor.fetchone()['count']
+            cursor.close()
             
             # Mark as complete
             self.db_ops.complete_progress(channel.id, success=True)
-            self.tracker.print_summary()
+            self.tracker.print_summary(final_count)
             
             return self.tracker.get_stats()
             
         except Exception as e:
+            self.tracker.close_progress_bar()
             logger.error(f"❌ Error archiving channel #{channel.name}: {e}", exc_info=True)
             self.db_ops.complete_progress(channel.id, success=False, error_message=str(e))
             raise
@@ -169,14 +196,16 @@ class ChannelArchiver:
         Returns:
             Number of messages archived
         """
-        logger.info(f"🧵 Archiving thread: {thread.name} (ID: {thread.id})")
+        if config.VERBOSE_LOGGING:
+            logger.info(f"🧵 Archiving thread: {thread.name} (ID: {thread.id})")
         
         message_count = 0
         async for message in thread.history(limit=None, oldest_first=True):
             if await self._process_message(message, thread_id=thread.id, thread_name=thread.name):
                 message_count += 1
         
-        logger.info(f"✅ Thread archived: {message_count} messages")
+        if config.VERBOSE_LOGGING:
+            logger.info(f"✅ Thread archived: {message_count} messages")
         return message_count
     
     async def _fetch_messages(self, channel: discord.TextChannel, 
@@ -199,7 +228,8 @@ class ChannelArchiver:
         if after_message_id:
             try:
                 before = await channel.fetch_message(after_message_id)
-                logger.info(f"📥 Fetching messages older than ID {after_message_id}")
+                if config.VERBOSE_LOGGING:
+                    logger.info(f"📥 Fetching messages older than ID {after_message_id}")
             except discord.NotFound:
                 logger.warning(f"Resume message {after_message_id} not found, starting from beginning")
         
@@ -234,10 +264,11 @@ class ChannelArchiver:
                 await asyncio.sleep(config.RATE_LIMIT_DELAY)
         
         # Log summary of what was checked vs. what was new
-        if total_fetched == 0 and messages_checked > 0:
-            logger.info(f"✓ All {messages_checked:,} messages already archived (resume mode)")
-        elif total_fetched > 0:
-            logger.info(f"✓ Processed {total_fetched:,} new messages ({messages_checked - total_fetched:,} already existed)")
+        if config.VERBOSE_LOGGING:
+            if total_fetched == 0 and messages_checked > 0:
+                logger.info(f"✓ All {messages_checked:,} messages already archived (resume mode)")
+            elif total_fetched > 0:
+                logger.info(f"✓ Processed {total_fetched:,} new messages ({messages_checked - total_fetched:,} already existed)")
         
         # Get final database count
         cursor = self.db_manager.connection.cursor()
@@ -248,7 +279,8 @@ class ChannelArchiver:
         final_count = cursor.fetchone()['count']
         cursor.close()
         
-        logger.info(f"📊 Total messages in database for this channel: {final_count:,}")
+        if config.VERBOSE_LOGGING:
+            logger.info(f"📊 Total messages in database for this channel: {final_count:,}")
         
         # Update final progress
         if oldest_message:
@@ -267,7 +299,8 @@ class ChannelArchiver:
     
     async def _archive_threads(self, channel: discord.TextChannel):
         """Archive all active and archived threads in a channel"""
-        logger.info(f"🔍 Checking for threads in #{channel.name}...")
+        if config.VERBOSE_LOGGING:
+            logger.info(f"🔍 Checking for threads in #{channel.name}...")
         
         thread_count = 0
         
@@ -283,9 +316,10 @@ class ChannelArchiver:
                     await self.archive_thread(thread)
                     thread_count += 1
             except discord.Forbidden:
-                logger.warning("No permission to access archived threads")
+                if config.VERBOSE_LOGGING:
+                    logger.warning("No permission to access archived threads")
             
-            if thread_count > 0:
+            if thread_count > 0 and config.VERBOSE_LOGGING:
                 logger.info(f"✅ Archived {thread_count} threads")
                 
         except Exception as e:

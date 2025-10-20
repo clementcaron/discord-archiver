@@ -1,32 +1,36 @@
 #!/usr/bin/env python3
 """
 Progress tracking for Discord Archiver
-Tracks archiving progress with detailed statistics
+Tracks archiving progress with tqdm progress bars and clean output
 """
 
 import logging
 from typing import Optional, Dict, Any
 from datetime import datetime
+from tqdm import tqdm
+import config
 
 logger = logging.getLogger(__name__)
 
 
 class ProgressTracker:
     """
-    Tracks archiving progress for a channel
+    Tracks archiving progress for a channel with tqdm progress bars
     Provides real-time statistics and checkpoint management
     """
     
-    def __init__(self, channel_id: int, channel_name: str):
+    def __init__(self, channel_id: int, channel_name: str, total_existing: int = 0):
         """
         Initialize progress tracker
         
         Args:
             channel_id: Discord channel ID
             channel_name: Channel name for display
+            total_existing: Number of messages already in database
         """
         self.channel_id = channel_id
         self.channel_name = channel_name
+        self.total_existing = total_existing
         
         # Counters
         self.total_messages = 0
@@ -43,10 +47,23 @@ class ProgressTracker:
         self.last_checkpoint = self.started_at
         self.last_message_id: Optional[int] = None
         
-        # Batch tracking
-        self.current_batch = 0
-        self.total_batches = 0
+        # Progress bar
+        self.pbar: Optional[tqdm] = None
+        self.pbar_enabled = False
+        self.verbose = config.VERBOSE_LOGGING
         
+    def start_progress_bar(self, total: Optional[int] = None):
+        """Start the progress bar"""
+        if not self.verbose:
+            self.pbar = tqdm(
+                total=total,
+                desc=f"📥 {self.channel_name[:30]:30}",
+                unit="msg",
+                bar_format="{l_bar}{bar}| {n_fmt}/{total_fmt} [{elapsed}<{remaining}, {rate_fmt}]",
+                leave=True
+            )
+            self.pbar_enabled = True
+    
     def update_message(self, is_valid: bool = True, has_attachments: bool = False, 
                       attachment_count: int = 0):
         """Update counters after processing a message"""
@@ -60,6 +77,10 @@ class ProgressTracker:
         if has_attachments:
             self.messages_with_attachments += 1
             self.total_attachments += attachment_count
+        
+        # Update progress bar
+        if self.pbar_enabled and self.pbar is not None:
+            self.pbar.update(1)
     
     def update_attachment_download(self, success: bool = True):
         """Update attachment download counters"""
@@ -71,11 +92,8 @@ class ProgressTracker:
     def skip_message(self):
         """Increment skipped message counter"""
         self.skipped_messages += 1
-    
-    def set_batch_info(self, current: int, total: int):
-        """Update batch information"""
-        self.current_batch = current
-        self.total_batches = total
+        if self.pbar_enabled and self.pbar is not None:
+            self.pbar.update(1)
     
     def checkpoint(self, message_id: int):
         """
@@ -86,6 +104,13 @@ class ProgressTracker:
         """
         self.last_message_id = message_id
         self.last_checkpoint = datetime.utcnow()
+    
+    def close_progress_bar(self):
+        """Close the progress bar"""
+        if self.pbar_enabled and self.pbar is not None:
+            self.pbar.close()
+            self.pbar = None
+            self.pbar_enabled = False
     
     def get_stats(self) -> Dict[str, Any]:
         """Get current statistics"""
@@ -103,8 +128,6 @@ class ProgressTracker:
             'total_attachments': self.total_attachments,
             'downloaded_attachments': self.downloaded_attachments,
             'failed_downloads': self.failed_downloads,
-            'current_batch': self.current_batch,
-            'total_batches': self.total_batches,
             'elapsed_seconds': round(elapsed, 2),
             'messages_per_second': round(messages_per_second, 2),
             'validation_rate': round(self.valid_messages / self.total_messages * 100, 2) if self.total_messages > 0 else 0,
@@ -116,11 +139,14 @@ class ProgressTracker:
     
     def print_progress(self, force: bool = False):
         """
-        Print current progress to console
+        Print current progress to console (only in verbose mode)
         
         Args:
             force: Force print even if not at checkpoint interval
         """
+        if not self.verbose:
+            return  # Progress bar handles this
+        
         # Print every 100 messages or when forced
         if not force and self.total_messages % 100 != 0:
             return
@@ -140,23 +166,46 @@ class ProgressTracker:
             f"Speed: {stats['messages_per_second']:.1f} msg/s"
         )
     
-    def print_summary(self):
-        """Print final summary"""
+    def print_summary(self, total_in_db: int):
+        """
+        Print final summary
+        
+        Args:
+            total_in_db: Total messages now in database for this channel
+        """
         stats = self.get_stats()
         
-        logger.info("=" * 80)
-        logger.info(f"✅ SESSION COMPLETE: {self.channel_name}")
-        logger.info("=" * 80)
-        logger.info(f"New Messages Processed: {stats['total_messages']}")
-        logger.info(f"  ✓ Valid: {stats['valid_messages']} ({stats['validation_rate']:.1f}%)")
-        logger.info(f"  ✗ Invalid: {stats['invalid_messages']}")
-        logger.info(f"  ⏭ Skipped: {stats['skipped_messages']:,} (already in database)")
-        logger.info(f"")
-        logger.info(f"Attachments in Session: {stats['total_attachments']}")
-        logger.info(f"  ✓ Downloaded: {stats['downloaded_attachments']} ({stats['download_success_rate']:.1f}%)")
-        logger.info(f"  ✗ Failed: {stats['failed_downloads']}")
-        logger.info(f"")
-        logger.info(f"Performance:")
-        logger.info(f"  Time: {stats['elapsed_seconds']:.1f}s")
-        logger.info(f"  Speed: {stats['messages_per_second']:.1f} messages/second")
-        logger.info("=" * 80)
+        if not self.verbose:
+            # Clean summary for normal mode
+            print()
+            print("─" * 70)
+            if self.total_messages > 0:
+                print(f"✅ Archived {self.total_messages:,} new messages")
+                if self.skipped_messages > 0:
+                    print(f"⏭️  Skipped {self.skipped_messages:,} existing messages")
+                print(f"📊 Total in database: {total_in_db:,} messages")
+                if self.total_attachments > 0:
+                    print(f"📎 Downloaded {self.downloaded_attachments}/{self.total_attachments} attachments")
+            else:
+                print(f"✅ Channel up to date ({total_in_db:,} messages in database)")
+            print("─" * 70)
+        else:
+            # Verbose summary
+            logger.info("=" * 80)
+            logger.info(f"✅ SESSION COMPLETE: {self.channel_name}")
+            logger.info("=" * 80)
+            logger.info(f"New Messages Processed: {stats['total_messages']}")
+            logger.info(f"  ✓ Valid: {stats['valid_messages']} ({stats['validation_rate']:.1f}%)")
+            logger.info(f"  ✗ Invalid: {stats['invalid_messages']}")
+            logger.info(f"  ⏭ Skipped: {stats['skipped_messages']:,} (already in database)")
+            logger.info(f"  📊 Total in DB: {total_in_db:,}")
+            logger.info(f"")
+            logger.info(f"Attachments in Session: {stats['total_attachments']}")
+            logger.info(f"  ✓ Downloaded: {stats['downloaded_attachments']} ({stats['download_success_rate']:.1f}%)")
+            logger.info(f"  ✗ Failed: {stats['failed_downloads']}")
+            logger.info(f"")
+            logger.info(f"Performance:")
+            logger.info(f"  Time: {stats['elapsed_seconds']:.1f}s")
+            logger.info(f"  Speed: {stats['messages_per_second']:.1f} messages/second")
+            logger.info("=" * 80)
+

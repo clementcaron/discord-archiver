@@ -12,7 +12,7 @@ This script:
 4. Verifies setup was successful
 
 Usage:
-    python3 setup.py
+    python3 scripts/setup.py
 
 Prerequisites:
     - PostgreSQL server running
@@ -21,8 +21,12 @@ Prerequisites:
 """
 
 import sys
+from pathlib import Path
 import logging
 from dotenv import load_dotenv
+
+# Add parent directory to path
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
 # Setup logging
 logging.basicConfig(

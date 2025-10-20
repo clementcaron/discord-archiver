@@ -1,4 +1,17 @@
+#!/usr/bin/env python3
+"""
+Database Size Checker
+Shows PostgreSQL database size and table information
+"""
+
+import sys
+from pathlib import Path
+
+# Add parent directory to path so we can import config
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 import config
+import psycopg2
 
 print("=" * 60)
 print("PostgreSQL Database Information")
@@ -12,8 +25,6 @@ print()
 print("=" * 60)
 print("Database Size on Disk")
 print("=" * 60)
-
-import psycopg2
 
 # Connect to PostgreSQL
 conn = psycopg2.connect(
