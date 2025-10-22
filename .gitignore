@@ -22,3 +22,9 @@ archive_data/
 .DS_Store
 Thumbs.db
 
+# Notebooks
+.ipynb_checkpoints
+*.ipynb
+
+# CSV
+*.csv

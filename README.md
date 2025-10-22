@@ -1,18 +1,6 @@
 # Discord Channel Archiver
 
-Archive Discord channels to a PostgreSQL database for RAG (Retrieval-Augmented Generation) or analysis.
-
-## Features
-
-- 📦 **Complete archival**: Messages, attachments, threads, replies, reactions
-- �� **PostgreSQL database**: Production-ready with full-text search
-- 📥 **Inline downloads**: Attachments downloaded as messages are processed
-- ✅ **Data validation**: Quality checks and sanitization for RAG use
-- 🔄 **Resume capability**: Automatic checkpoints every 1000 messages
-- 📊 **Real-time progress**: Shows download percentages and speed
-- �� **Query interface**: CLI tool for exploring archived data
-
----
+Archive Discord channels to a PostgreSQL database.
 
 ## Quick Start
 
@@ -82,7 +70,7 @@ cp .env.example .env
 
 ```bash
 # Create database schema
-python3 setup.py
+python3 ./scripts/setup.py
 ```
 
 ### 7. Start Archiving
@@ -156,41 +144,6 @@ python3 main.py --log-level DEBUG --verbose
 
 # View statistics
 python3 main.py --stats
-```
-
-### Output Modes
-
-**Normal mode** (default): Clean output with progress bars
-```
-══════════════════════════════════════════════════════════════════════
-🤖 Discord Archiver
-══════════════════════════════════════════════════════════════════════
-📋 Channels: 1
-💾 Database: localhost/discord_archive
-📁 Media: ./archive_data/media
-══════════════════════════════════════════════════════════════════════
-
-🔗 Connected as: YourBot
-
-💾 Connecting to database...
-   Database: 231,234 total messages
-
-📂 Channel: #general
-   Existing: 231,234 messages
-   Resume: From message 1234567890
-📥 #general              |████████████████████| 5432/5432 [01:23<00:00, 65.2msg/s]
-──────────────────────────────────────────────────────────────────────
-✅ Archived 5,432 new messages
-📊 Total in database: 236,666 messages
-──────────────────────────────────────────────────────────────────────
-```
-
-**Verbose mode** (`--verbose`): Detailed logging with timestamps
-```
-2025-10-20 15:30:45 - main - INFO - 🚀 Starting Discord Archiver
-2025-10-20 15:30:45 - core.bot - INFO - 📂 Initializing database...
-2025-10-20 15:30:46 - core.archiver - INFO - 📁 Resuming from message ID: 1234567890
-...
 ```
 
 ### Direct Database Access
