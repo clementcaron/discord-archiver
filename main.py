@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Discord Channel Archiver
 =========================
@@ -53,9 +52,12 @@ def setup_logging(level: str = "INFO", verbose: bool = False):
     
     # Disable discord.py verbose logging unless in verbose mode
     if not verbose:
-        logging.getLogger('discord').setLevel(logging.WARNING)
-        logging.getLogger('discord.http').setLevel(logging.WARNING)
-        logging.getLogger('discord.gateway').setLevel(logging.WARNING)
+        logging.getLogger('discord').setLevel(logging.ERROR)
+        logging.getLogger('discord.http').setLevel(logging.ERROR)
+        logging.getLogger('discord.gateway').setLevel(logging.ERROR)
+        logging.getLogger('discord.client').setLevel(logging.ERROR)
+        import warnings
+        warnings.filterwarnings('ignore', message='.*PyNaCl.*')
 
 
 def parse_args():
@@ -131,14 +133,13 @@ def show_stats():
     try:
         db_manager.connect()
     except Exception as e:
-        print(f"❌ Cannot connect to PostgreSQL database: {e}")
-        print("💡 Run 'python3 setup.py' first to create the database")
+        print(f"Cannot connect to database: {e}")
         return
     
     stats = db_manager.get_stats()
     
     print("=" * 60)
-    print("📊 DATABASE STATISTICS")
+    print("DATABASE STATISTICS")
     print("=" * 60)
     print(f"Location: {config.POSTGRES_HOST}:{config.POSTGRES_PORT}/{config.POSTGRES_DATABASE}")
     print(f"Size: {stats['db_size_mb']}")
@@ -182,32 +183,29 @@ def main():
     channel_ids = config.get_channel_ids_from_args(args.channel)
     
     if not channel_ids:
-        logger.error("❌ No channels specified!")
-        logger.info("💡 Add CHANNEL_IDS to .env or use --channel argument")
-        logger.info("   Example: python main.py --channel 123456789")
+        logger.error("No channels specified.")
+        logger.info("Add CHANNEL_IDS to .env or use --channel argument")
+        logger.info("  Example: python main.py --channel 123456789")
         sys.exit(1)
     
     # Override resume setting if requested
     if args.no_resume:
         config.RESUME_FROM_LAST = False
-        logger.info("🔄 Resume disabled - starting from beginning")
+        logger.info("Resume disabled - starting from beginning")
     
     # Clean startup message (non-verbose mode)
     if not args.verbose:
-        print("=" * 70)
-        print("🤖 Discord Archiver")
-        print("=" * 70)
-        print(f"📋 Channels: {len(channel_ids)}")
-        print(f"💾 Database: {config.POSTGRES_HOST}/{config.POSTGRES_DATABASE}")
-        print(f"📁 Media: {config.MEDIA_PATH}")
-        print("=" * 70)
+        print(f"Discord Archiver")
+        print(f"  Channels : {len(channel_ids)}")
+        print(f"  Database : {config.POSTGRES_HOST}/{config.POSTGRES_DATABASE}")
+        print(f"  Media    : {config.MEDIA_PATH}")
         print()
     else:
         # Verbose startup
-        logger.info(f"🚀 Starting Discord Archiver")
-        logger.info(f"📋 Channels to archive: {len(channel_ids)}")
-        logger.info(f"💾 Database: {config.POSTGRES_HOST}:{config.POSTGRES_PORT}/{config.POSTGRES_DATABASE}")
-        logger.info(f"📁 Media: {config.MEDIA_PATH}")
+        logger.info(f"Starting Discord Archiver")
+        logger.info(f"Channels to archive: {len(channel_ids)}")
+        logger.info(f"Database: {config.POSTGRES_HOST}:{config.POSTGRES_PORT}/{config.POSTGRES_DATABASE}")
+        logger.info(f"Media: {config.MEDIA_PATH}")
         logger.info("")
     
     archiver = DiscordArchiver()

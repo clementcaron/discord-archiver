@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Main Discord bot client for archiving
 """
@@ -58,11 +57,11 @@ class DiscordArchiver:
         
         if verbose:
             logger.info("=" * 80)
-            logger.info(f"🤖 Discord Archiver")
-            logger.info(f"   Logged in as: {self.client.user} (ID: {self.client.user.id})")
+            logger.info(f"Discord Archiver")
+            logger.info(f"  Logged in as: {self.client.user} (ID: {self.client.user.id})")
             logger.info("=" * 80)
         else:
-            print(f"🔗 Connected as: {self.client.user.name}")
+            print(f"Connected as: {self.client.user.name}")
             print()
         
         try:
@@ -76,7 +75,7 @@ class DiscordArchiver:
             self._print_final_stats()
             
         except Exception as e:
-            logger.error(f"❌ Fatal error: {e}", exc_info=True)
+            logger.error(f"Fatal error: {e}", exc_info=True)
         finally:
             # Cleanup
             if self.db_manager:
@@ -88,9 +87,9 @@ class DiscordArchiver:
         verbose = config.VERBOSE_LOGGING
         
         if verbose:
-            logger.info(f"📂 Initializing database: {config.POSTGRES_HOST}:{config.POSTGRES_PORT}/{config.POSTGRES_DATABASE}")
+            logger.info(f"Initializing database: {config.POSTGRES_HOST}:{config.POSTGRES_PORT}/{config.POSTGRES_DATABASE}")
         else:
-            print(f"💾 Connecting to database...")
+            print(f"Connecting to database...")
         
         self.db_manager = DatabaseManager(
             host=config.POSTGRES_HOST,
@@ -107,12 +106,13 @@ class DiscordArchiver:
         self.archiver = ChannelArchiver(self.db_manager, self.db_ops)
         
         if verbose:
-            logger.info("✅ Database initialized")
+            logger.info("Database initialized")
         else:
-            # Get quick stats
             stats = self.db_manager.get_stats()
             if stats['total_messages'] > 0:
-                print(f"   Database: {stats['total_messages']:,} total messages")
+                print(f"Database: {stats['total_messages']:,} existing messages")
+            else:
+                print("Database: Initialized new archive")
             print()
     
     async def _archive_channels(self):
@@ -120,12 +120,12 @@ class DiscordArchiver:
         verbose = config.VERBOSE_LOGGING
         
         if not self.channel_ids_to_archive:
-            logger.warning("⚠️  No channels configured to archive")
-            logger.info("💡 Set CHANNEL_IDS in .env or use --channel argument")
+            logger.warning("No channels configured to archive")
+            logger.info("Set CHANNEL_IDS in .env or use --channel argument")
             return
         
         if verbose:
-            logger.info(f"🗂️  Archiving {len(self.channel_ids_to_archive)} channel(s)...")
+            logger.info(f"Archiving {len(self.channel_ids_to_archive)} channel(s)...")
             logger.info("")
         
         # Use async context manager for archiver (manages HTTP session)
@@ -138,7 +138,7 @@ class DiscordArchiver:
                     channel = await self.client.fetch_channel(channel_id)
                     
                     if not isinstance(channel, discord.TextChannel):
-                        logger.error(f"❌ Channel {channel_id} is not a text channel")
+                        logger.error(f"Channel {channel_id} is not a text channel")
                         continue
                     
                     # Archive the channel (downloads happen inline now)
@@ -148,11 +148,11 @@ class DiscordArchiver:
                     )
                     
                 except discord.NotFound:
-                    logger.error(f"❌ Channel {channel_id} not found")
+                    logger.error(f"Channel {channel_id} not found")
                 except discord.Forbidden:
-                    logger.error(f"❌ No permission to access channel {channel_id}")
+                    logger.error(f"No permission to access channel {channel_id}")
                 except Exception as e:
-                    logger.error(f"❌ Error archiving channel {channel_id}: {e}", exc_info=True)
+                    logger.error(f"Error archiving channel {channel_id}: {e}", exc_info=True)
     
     def _print_final_stats(self):
         """Print final archiving statistics"""
@@ -160,21 +160,14 @@ class DiscordArchiver:
         stats = self.db_manager.get_stats()
         
         if not verbose:
-            # Clean final summary
             print()
-            print("=" * 70)
-            print("🎉 Archiving Complete!")
-            print("=" * 70)
-            print(f"📊 Total Messages: {stats['total_messages']:,}")
-            print(f"📎 Total Attachments: {stats['total_attachments']:,}")
-            print(f"💾 Database Size: {stats['db_size_mb']}")
-            print("=" * 70)
+            print(f"Done.  {stats['total_messages']:,} messages  |  {stats['total_attachments']:,} attachments  |  {stats['db_size_mb']}")
             return
         
         # Verbose final stats
         logger.info("")
         logger.info("=" * 80)
-        logger.info("📊 FINAL STATISTICS")
+        logger.info("FINAL STATISTICS")
         logger.info("=" * 80)
         
         logger.info(f"Messages:")
@@ -195,13 +188,13 @@ class DiscordArchiver:
         logger.info(f"Media:")
         logger.info(f"  Location: {config.MEDIA_PATH}")
         logger.info("=" * 80)
-        logger.info("✅ ARCHIVING COMPLETE")
+        logger.info("ARCHIVING COMPLETE")
         logger.info("=" * 80)
         
         # Validation report
         logger.info("")
         report = self.db_ops.get_validation_report()
-        logger.info(f"📋 Validation Report:")
+        logger.info(f"Validation Report:")
         logger.info(f"  Validation rate: {report['validation_rate']}%")
         if report['common_errors']:
             logger.info(f"  Common errors:")

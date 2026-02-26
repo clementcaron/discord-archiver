@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Text sanitizers for Discord Archiver
 Cleans and normalizes Discord message content for RAG ingestion

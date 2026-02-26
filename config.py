@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Configuration Loader for Discord Archiver
 ==========================================

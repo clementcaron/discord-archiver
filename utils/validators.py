@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Data validators for Discord Archiver
 Ensures message and attachment data quality for RAG ingestion

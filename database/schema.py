@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 PostgreSQL Database Schema
 ==========================
@@ -27,21 +26,70 @@ class DatabaseManager:
         self.password = password
         self.connection: Optional[psycopg2.extensions.connection] = None
         
+    def _create_database_if_not_exists(self):
+        """Create the target database if it doesn't already exist."""
+        try:
+            # Connect to default 'postgres' database to check/create the target database
+            temp_conn = psycopg2.connect(
+                host=self.host,
+                port=self.port,
+                database='postgres',
+                user=self.user,
+                password=self.password
+            )
+            temp_conn.autocommit = True
+            cursor = temp_conn.cursor()
+            
+            # Check if database exists
+            cursor.execute("SELECT 1 FROM pg_database WHERE datname = %s", (self.database,))
+            exists = cursor.fetchone()
+            
+            if not exists:
+                logger.info(f"Database '{self.database}' not found. Creating...")
+                # We can't use parameters for CREATE DATABASE name
+                from psycopg2 import sql
+                cursor.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(self.database)))
+                logger.info(f"Database '{self.database}' created successfully.")
+            
+            cursor.close()
+            temp_conn.close()
+        except Exception as e:
+            logger.error(f"Error checking/creating database: {e}")
+            # If we fail here, the next connect() might still work if the DB exists
+            # but we don't have permissions to 'postgres' DB.
+
     def connect(self) -> psycopg2.extensions.connection:
         """Create and return database connection."""
         if self.connection is None or self.connection.closed:
-            self.connection = psycopg2.connect(
-                host=self.host,
-                port=self.port,
-                database=self.database,
-                user=self.user,
-                password=self.password,
-                cursor_factory=RealDictCursor
-            )
+            try:
+                self.connection = psycopg2.connect(
+                    host=self.host,
+                    port=self.port,
+                    database=self.database,
+                    user=self.user,
+                    password=self.password,
+                    cursor_factory=RealDictCursor
+                )
+            except psycopg2.OperationalError as e:
+                # If database doesn't exist, try creating it
+                if "does not exist" in str(e).lower():
+                    self._create_database_if_not_exists()
+                    # Try connecting again
+                    self.connection = psycopg2.connect(
+                        host=self.host,
+                        port=self.port,
+                        database=self.database,
+                        user=self.user,
+                        password=self.password,
+                        cursor_factory=RealDictCursor
+                    )
+                else:
+                    raise
+            
             self.connection.autocommit = False
             
         return self.connection
-    
+
     def close(self):
         """Close database connection if open."""
         if self.connection and not self.connection.closed:

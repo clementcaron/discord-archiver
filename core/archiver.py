@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Channel archiver for Discord
 Simplified version: downloads attachments inline as messages are processed
@@ -59,22 +58,12 @@ class ChannelArchiver:
     async def archive_channel(self, channel: discord.TextChannel, 
                              resume: bool = True) -> Dict[str, Any]:
         """
-        Archive all messages from a channel
-        
-        Args:
-            channel: Discord text channel to archive
-            resume: Resume from last checkpoint if available
-            
-        Returns:
-            Dictionary with archiving statistics
+        Archive all messages from a channel.
+        Resumes from the last checkpoint if available.
         """
-        verbose = config.VERBOSE_LOGGING
-        
-        if verbose:
-            logger.info(f"🗂️  Starting archival of #{channel.name} (ID: {channel.id})")
-        else:
-            print(f"📂 Channel: #{channel.name}")
-        
+        # Always fetch progress first so we have it everywhere
+        progress = self.db_ops.get_progress(channel.id)
+
         # Get existing message count from database
         cursor = self.db_manager.connection.cursor()
         cursor.execute(
@@ -83,61 +72,30 @@ class ChannelArchiver:
         )
         existing_count = cursor.fetchone()['count']
         cursor.close()
-        
+
+        print(f"\nChannel: #{channel.name}")
         if existing_count > 0:
-            if verbose:
-                logger.info(f"📚 Found {existing_count:,} existing messages in database")
-            else:
-                print(f"   Existing: {existing_count:,} messages")
-        
-        # Initialize progress tracker with existing count
+            print(f"  {existing_count:,} messages in database")
+
+        # Initialize progress tracker
         self.tracker = ProgressTracker(channel.id, channel.name, existing_count)
-        
-        # Check if we should resume
-        last_message_id = None
-        current_mode = "unknown"
-        
-        if resume:
-            progress = self.db_ops.get_progress(channel.id)
-            if progress and progress.get('newest_message_id'):
-                last_message_id = progress['newest_message_id']
-                # Determine mode based on user preference or configuration
-                # For now, we'll default to syncing new messages as requested
-                current_mode = "sync_new"
-                
-                if verbose:
-                    logger.info(f"📁 Found last message ID: {last_message_id}")
-                    logger.info("🔄 Syncing new messages (newer than last archived message)")
-                else:
-                    print(f"   Resume: Found message {last_message_id}")
-                    print("   Sync: Fetching new messages...")
-            else:
-                current_mode = "initial"
-                if verbose:
-                    logger.info("🆕 No previous progress found, starting full archive")
-        
-        # Initialize progress in database
+
+        # Seed tracker sync points from stored progress
+        if progress and resume:
+            self.tracker.newest_id = progress.get('newest_message_id')
+            self.tracker.oldest_id = progress.get('oldest_message_id')
+
+        # Initialize/update progress row in database
         self.db_ops.init_progress(
             channel.id,
             channel.name,
             channel.guild.id if channel.guild else None,
             channel.guild.name if channel.guild else None
         )
-        
+
         # Fetch and process messages
         try:
-            # Start progress bar
-            self.tracker.start_progress_bar()
-            
-            if current_mode == "sync_new" and last_message_id:
-                # specific call for syncing new messages
-                await self._fetch_new_messages(channel, after_message_id=last_message_id)
-            else:
-                # default behavior (initial or full history)
-                await self._fetch_messages(channel, after_message_id=last_message_id if current_mode != "initial" else None)
-            
-            # Close progress bar
-            self.tracker.close_progress_bar()
+            await self._sync_channel(channel, progress=progress, resume=resume)
             
             # Update final progress statistics from database
             self._update_final_progress(channel.id)
@@ -151,15 +109,13 @@ class ChannelArchiver:
             final_count = cursor.fetchone()['count']
             cursor.close()
             
-            # Mark as complete
             self.db_ops.complete_progress(channel.id, success=True)
             self.tracker.print_summary(final_count)
             
             return self.tracker.get_stats()
             
         except Exception as e:
-            self.tracker.close_progress_bar()
-            logger.error(f"❌ Error archiving channel #{channel.name}: {e}", exc_info=True)
+            logger.error(f"Error archiving #{channel.name}: {e}", exc_info=True)
             self.db_ops.complete_progress(channel.id, success=False, error_message=str(e))
             raise
     
@@ -225,178 +181,103 @@ class ChannelArchiver:
             logger.info(f"✅ Thread archived: {message_count} messages")
         return message_count
     
-    async def _fetch_new_messages(self, channel: discord.TextChannel, 
-                                  after_message_id: int):
+    async def _sync_channel(self, channel: discord.TextChannel,
+                            progress: Optional[Dict[str, Any]] = None,
+                            resume: bool = True):
         """
-        Fetch NEW messages (posted AFTER the last archived message).
-        This goes FORWARD in time (chronological).
+        Smart sync for a channel:
+        1. Forward sync: Fetch messages newer than 'newest_message_id'
+        2. Backward sync: Only if history is NOT yet complete
         """
-        batch_number = 0
-        total_fetched = 0
-        
-        # We start AFTER the known message ID
-        start_point = discord.Object(id=after_message_id)
-        
-        if config.VERBOSE_LOGGING:
-            logger.info(f"⏩ Catch-up mode: Fetching messages newer than ID {after_message_id}")
-            
-        messages_checked = 0
-        newest_message = None
+        newest_id = self.tracker.newest_id
+        oldest_id = self.tracker.oldest_id
 
-        # oldest_first=True => Chronological order (old -> new)
-        # This means we get messages immediately following start_point
-        async for message in channel.history(limit=None, after=start_point, oldest_first=True):
-            batch_number += 1
-            messages_checked += 1
-            
-            # Process message
-            if await self._process_message(message):
-                total_fetched += 1
-                newest_message = message
-            
-            # Checkpoint progress
-            if total_fetched > 0 and total_fetched % config.SAVE_PROGRESS_EVERY == 0:
-                self.tracker.checkpoint(message.id)
-                self.db_ops.update_progress(
-                    channel.id,
-                    newest_message_id=message.id,
-                    total_messages=self.tracker.total_messages,
-                    valid_messages=self.tracker.valid_messages,
-                    invalid_messages=self.tracker.invalid_messages
-                )
-                self.tracker.print_progress()
-            
-            # Rate limiting
-            if batch_number % config.BATCH_SIZE == 0:
-                await asyncio.sleep(config.RATE_LIMIT_DELAY)
+        # Determine if we already have the full historical archive.
+        # If the last run completed successfully, skip the backward scan.
+        history_complete = (
+            progress is not None
+            and resume
+            and progress.get('status') == 'completed'
+        )
 
-        # Update final progress if we found anything
-        if newest_message:
-            self.db_ops.update_progress(
-                channel.id,
-                newest_message_id=newest_message.id,
-                total_messages=self.tracker.total_messages,
-                valid_messages=self.tracker.valid_messages,
-                invalid_messages=self.tracker.invalid_messages,
-                total_attachments=self.tracker.total_attachments
-            )
-        
-        # Archive active threads (always check these as user might want updates within threads too)
-        await self._archive_threads(channel)
+        # 1. Forward Sync: fetch messages newer than our most recent
+        if newest_id:
+            print(f"  Syncing new messages...")
+            after_point = discord.Object(id=newest_id)
+            batch_count = 0
+            async for message in channel.history(limit=None, after=after_point, oldest_first=True):
+                if await self._process_message(message):
+                    self.tracker.update_checkpoint(message.id, is_newest=True)
+                batch_count += 1
+                if batch_count % config.BATCH_SIZE == 0:
+                    await asyncio.sleep(config.RATE_LIMIT_DELAY)
+                    self._save_checkpoint(channel.id)
+            self._save_checkpoint(channel.id)
 
-    async def _fetch_messages(self, channel: discord.TextChannel, 
-                              after_message_id: Optional[int] = None):
-        """
-        Fetch all messages from a channel with pagination
+        # 2. Backward Sync: fill in missing history only if incomplete
+        if not history_complete:
+            if oldest_id:
+                print(f"  Filling history gap...")
+            else:
+                print(f"  Fetching full history...")
+
+            before_point = discord.Object(id=oldest_id) if oldest_id else None
+            batch_count = 0
+            async for message in channel.history(limit=None, before=before_point, oldest_first=False):
+                if await self._process_message(message):
+                    self.tracker.update_checkpoint(message.id, is_newest=False)
+                batch_count += 1
+                if batch_count % config.BATCH_SIZE == 0:
+                    await asyncio.sleep(config.RATE_LIMIT_DELAY)
+                    self._save_checkpoint(channel.id)
+            self._save_checkpoint(channel.id)
+
+        # 3. Thread Sync
+        await self._archive_threads(channel, skip_archived=history_complete)
+
+    def _save_checkpoint(self, channel_id: int):
+        """Save current progress to database."""
+        if not self.tracker:
+            return
+            
+        self.db_ops.update_progress(
+            channel_id,
+            newest_message_id=self.tracker.newest_id,
+            oldest_message_id=self.tracker.oldest_id,
+            total_messages=self.tracker.total_messages,
+            valid_messages=self.tracker.valid_messages,
+            invalid_messages=self.tracker.invalid_messages,
+            total_attachments=self.tracker.total_attachments
+        )
+        self.tracker.print_progress()
+    
+    async def _archive_threads(self, channel: discord.TextChannel, skip_archived: bool = False):
+        """Archive threads in a channel.
         
         Args:
-            channel: Discord channel
-            after_message_id: Resume point - fetch messages older than this (for resume)
+            skip_archived: If True, skip archived threads (they're frozen, no new messages).
+                           Set to True when history is already complete to avoid spamming the API.
         """
-        batch_number = 0
-        total_fetched = 0
-        oldest_message = None
-        
-        # Determine starting point
-        # When resuming, we want messages BEFORE (older than) the resume point
-        # because we're fetching newest-to-oldest and we've already got the newer ones
-        before = None
-        if after_message_id:
-            try:
-                before = await channel.fetch_message(after_message_id)
-                if config.VERBOSE_LOGGING:
-                    logger.info(f"📥 Fetching messages older than ID {after_message_id}")
-            except discord.NotFound:
-                logger.warning(f"Resume message {after_message_id} not found, starting from beginning")
-        
-        # Fetch messages in batches (newest to oldest)
-        messages_checked = 0
-        async for message in channel.history(limit=None, before=before, oldest_first=False):
-            batch_number += 1
-            messages_checked += 1
-            
-            # Process message
-            if await self._process_message(message):
-                total_fetched += 1
-                
-                # Track oldest message
-                if oldest_message is None or message.created_at < oldest_message.created_at:
-                    oldest_message = message
-            
-            # Checkpoint progress (use total_fetched for actual new messages)
-            if total_fetched > 0 and total_fetched % config.SAVE_PROGRESS_EVERY == 0:
-                self.tracker.checkpoint(message.id)
-                self.db_ops.update_progress(
-                    channel.id,
-                    newest_message_id=message.id,
-                    total_messages=self.tracker.total_messages,
-                    valid_messages=self.tracker.valid_messages,
-                    invalid_messages=self.tracker.invalid_messages
-                )
-                self.tracker.print_progress()
-            
-            # Rate limiting
-            if batch_number % config.BATCH_SIZE == 0:
-                await asyncio.sleep(config.RATE_LIMIT_DELAY)
-        
-        # Log summary of what was checked vs. what was new
-        if config.VERBOSE_LOGGING:
-            if total_fetched == 0 and messages_checked > 0:
-                logger.info(f"✓ All {messages_checked:,} messages already archived (resume mode)")
-            elif total_fetched > 0:
-                logger.info(f"✓ Processed {total_fetched:,} new messages ({messages_checked - total_fetched:,} already existed)")
-        
-        # Get final database count
-        cursor = self.db_manager.connection.cursor()
-        cursor.execute(
-            "SELECT COUNT(*) as count FROM messages WHERE channel_id = %s",
-            (channel.id,)
-        )
-        final_count = cursor.fetchone()['count']
-        cursor.close()
-        
-        if config.VERBOSE_LOGGING:
-            logger.info(f"📊 Total messages in database for this channel: {final_count:,}")
-        
-        # Update final progress
-        if oldest_message:
-            self.db_ops.update_progress(
-                channel.id,
-                oldest_message_id=oldest_message.id,
-                newest_message_id=message.id if total_fetched > 0 else None,
-                total_messages=self.tracker.total_messages,
-                valid_messages=self.tracker.valid_messages,
-                invalid_messages=self.tracker.invalid_messages,
-                total_attachments=self.tracker.total_attachments
-            )
-        
-        # Archive active threads
-        await self._archive_threads(channel)
-    
-    async def _archive_threads(self, channel: discord.TextChannel):
-        """Archive all active and archived threads in a channel"""
-        if config.VERBOSE_LOGGING:
-            logger.info(f"🔍 Checking for threads in #{channel.name}...")
-        
         thread_count = 0
         
         try:
-            # Active threads
+            # Active threads may have new messages — always check
             for thread in channel.threads:
                 await self.archive_thread(thread)
                 thread_count += 1
             
-            # Archived threads (requires permission)
-            try:
-                async for thread in channel.archived_threads(limit=None):
-                    await self.archive_thread(thread)
-                    thread_count += 1
-            except discord.Forbidden:
-                if config.VERBOSE_LOGGING:
-                    logger.warning("No permission to access archived threads")
+            if not skip_archived:
+                # Archived threads: only needed on first/incomplete runs
+                try:
+                    async for thread in channel.archived_threads(limit=None):
+                        await self.archive_thread(thread)
+                        thread_count += 1
+                except discord.Forbidden:
+                    if config.VERBOSE_LOGGING:
+                        logger.warning("No permission to access archived threads")
             
             if thread_count > 0 and config.VERBOSE_LOGGING:
-                logger.info(f"✅ Archived {thread_count} threads")
+                logger.info(f"Archived {thread_count} threads")
                 
         except Exception as e:
             logger.error(f"Error archiving threads: {e}")
