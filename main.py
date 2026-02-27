@@ -1,61 +1,34 @@
-"""
-Discord Channel Archiver
-=========================
-
-Archives Discord channel messages with validation and media downloads.
-Designed for RAG (Retrieval-Augmented Generation) systems with PostgreSQL export.
-
-Features:
-- Archives all messages from specified channels
-- Downloads and stores media attachments locally
-- Thread and reply chain support
-- Data validation for RAG quality
-- Resume capability for large archives
-- PostgreSQL-compatible database schema
-
-Quick Setup:
-1. Copy .env.example to .env
-2. Add your DISCORD_TOKEN
-3. Add CHANNEL_IDS (comma-separated)
-4. Run: python main.py
-
-For detailed setup, see README.md
-"""
+from __future__ import annotations
 
 import argparse
 import logging
 import sys
-from pathlib import Path
 
-import config
+import environment
 from core.bot import DiscordArchiver
+from database.schema import DatabaseManager
+from database.operations import DatabaseOperations
 
 
-def setup_logging(level: str = "INFO", verbose: bool = False):
+def setup_logging(level: str = "INFO", verbose: bool = False) -> None:
     """Configure logging with verbosity support"""
-    # Set format based on verbosity
     if verbose:
         log_format = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
     else:
-        # Simplified format for normal mode
         log_format = '%(message)s'
     
-    # Configure logging
     logging.basicConfig(
         level=getattr(logging, level.upper()),
         format=log_format,
         handlers=[
             logging.StreamHandler(sys.stdout),
-            logging.FileHandler(config.ARCHIVE_PATH / 'archiver.log')
+            logging.FileHandler(environment.archive_path() / 'archiver.log')
         ]
     )
     
-    # Disable discord.py verbose logging unless in verbose mode
     if not verbose:
-        logging.getLogger('discord').setLevel(logging.ERROR)
-        logging.getLogger('discord.http').setLevel(logging.ERROR)
-        logging.getLogger('discord.gateway').setLevel(logging.ERROR)
-        logging.getLogger('discord.client').setLevel(logging.ERROR)
+        for logger_name in ['discord', 'discord.http', 'discord.gateway', 'discord.client']:
+            logging.getLogger(logger_name).setLevel(logging.ERROR)
         import warnings
         warnings.filterwarnings('ignore', message='.*PyNaCl.*')
 
@@ -117,19 +90,8 @@ Examples:
     return parser.parse_args()
 
 
-def show_stats():
+def show_stats(db_manager: DatabaseManager) -> None:
     """Display database statistics"""
-    from database.schema import DatabaseManager
-    
-    # Create database manager with PostgreSQL connection
-    db_manager = DatabaseManager(
-        host=config.POSTGRES_HOST,
-        port=config.POSTGRES_PORT,
-        database=config.POSTGRES_DATABASE,
-        user=config.POSTGRES_USER,
-        password=config.POSTGRES_PASSWORD
-    )
-    
     try:
         db_manager.connect()
     except Exception as e:
@@ -141,7 +103,7 @@ def show_stats():
     print("=" * 60)
     print("DATABASE STATISTICS")
     print("=" * 60)
-    print(f"Location: {config.POSTGRES_HOST}:{config.POSTGRES_PORT}/{config.POSTGRES_DATABASE}")
+    print(f"Location: {db_manager.host}/{db_manager.database}")
     print(f"Size: {stats['db_size_mb']}")
     print()
     print(f"Messages:")
@@ -155,63 +117,63 @@ def show_stats():
     print(f"  Total attachments: {stats['total_attachments']:,}")
     print(f"  Downloaded: {stats['downloaded_attachments']:,}")
     print()
-    print(f"Validation:")
     validation_rate = (stats['valid_messages'] / stats['total_messages'] * 100) if stats['total_messages'] > 0 else 0
+    print(f"Validation:")
     print(f"  Rate: {validation_rate:.2f}%")
     print("=" * 60)
     
     db_manager.close()
 
 
-def main():
+def main() -> None:
     """Main entry point"""
     args = parse_args()
     
-    # Setup logging with verbosity support
+    # Setup logging
     setup_logging(args.log_level, args.verbose)
     logger = logging.getLogger(__name__)
     
-    # Store verbose flag globally for other modules to access
-    config.VERBOSE_LOGGING = args.verbose
+    # Update runtime settings
+    environment.set_verbose_logging(args.verbose)
+    
+    # Initialize Database
+    db_config = environment.postgres_config()
+    db_manager = DatabaseManager(**db_config)
     
     # Show stats and exit
     if args.stats:
-        show_stats()
+        show_stats(db_manager)
         return
     
+    # Ensure directories exist
+    environment.ensure_directories()
+    
     # Get channel IDs
-    channel_ids = config.get_channel_ids_from_args(args.channel)
+    channel_ids = args.channel or environment.channel_ids()
     
     if not channel_ids:
         logger.error("No channels specified.")
         logger.info("Add CHANNEL_IDS to .env or use --channel argument")
-        logger.info("  Example: python main.py --channel 123456789")
         sys.exit(1)
+        
+    # Initialize operations
+    connection = db_manager.connect()
+    db_ops = DatabaseOperations(connection)
     
-    # Override resume setting if requested
-    if args.no_resume:
-        config.RESUME_FROM_LAST = False
-        logger.info("Resume disabled - starting from beginning")
-    
-    # Clean startup message (non-verbose mode)
+    # Clean startup message
     if not args.verbose:
         print(f"Discord Archiver")
         print(f"  Channels : {len(channel_ids)}")
-        print(f"  Database : {config.POSTGRES_HOST}/{config.POSTGRES_DATABASE}")
-        print(f"  Media    : {config.MEDIA_PATH}")
+        print(f"  Database : {db_manager.host}/{db_manager.database}")
+        print(f"  Media    : {environment.media_path()}")
         print()
-    else:
-        # Verbose startup
-        logger.info(f"Starting Discord Archiver")
-        logger.info(f"Channels to archive: {len(channel_ids)}")
-        logger.info(f"Database: {config.POSTGRES_HOST}:{config.POSTGRES_PORT}/{config.POSTGRES_DATABASE}")
-        logger.info(f"Media: {config.MEDIA_PATH}")
-        logger.info("")
     
-    archiver = DiscordArchiver()
-    archiver.set_channels(channel_ids)
-    archiver.run()
+    # Start bot
+    bot = DiscordArchiver(db_manager, db_ops)
+    bot.set_channels(channel_ids)
+    bot.run(environment.discord_token())
 
 
 if __name__ == "__main__":
     main()
+

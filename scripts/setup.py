@@ -23,7 +23,6 @@ Prerequisites:
 import sys
 from pathlib import Path
 import logging
-from dotenv import load_dotenv
 
 # Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -43,51 +42,40 @@ def main():
     Loads configuration and initializes database schema.
     """
     print("=" * 60)
-    print("Discord Archiver - PostgreSQL Setup")
+    print("Discord Archiver - Database Setup")
     print("=" * 60)
     print()
     
-    # Load environment variables
-    load_dotenv()
+    # Import environment and database modules
+    import environment
+    from database.schema import DatabaseManager
     
-    # Import config and database modules
-    try:
-        import config
-        from database.schema import DatabaseManager
-    except Exception as e:
-        logger.error(f"Failed to import modules: {e}")
-        logger.error("Make sure .env file exists and contains PostgreSQL credentials")
-        sys.exit(1)
+    db_type = environment.db_type()
     
     # Create database manager
     try:
-        db_manager = DatabaseManager(
-            host=config.POSTGRES_HOST,
-            port=config.POSTGRES_PORT,
-            database=config.POSTGRES_DATABASE,
-            user=config.POSTGRES_USER,
-            password=config.POSTGRES_PASSWORD
-        )
-    except Exception as e:
-        logger.error(f"Failed to create database manager: {e}")
-        sys.exit(1)
-    
-    # Connect to database
-    try:
-        logger.info(f"Connecting to PostgreSQL: {config.POSTGRES_HOST}:{config.POSTGRES_PORT}/{config.POSTGRES_DATABASE}")
+        if db_type == 'postgres':
+            db_config = environment.postgres_config()
+            db_manager = DatabaseManager(db_type='postgres', **db_config)
+            logger.info(f"Connecting to PostgreSQL: {db_manager.host}:{db_manager.port}/{db_manager.database}")
+        else:
+            db_manager = DatabaseManager(db_type='sqlite')
+            logger.info(f"Initializing SQLite database: {environment.sqlite_path()}")
+            
         db_manager.connect()
         logger.info("✓ Connected successfully")
     except Exception as e:
         logger.error(f"✗ Connection failed: {e}")
-        logger.error("\nTroubleshooting:")
-        logger.error("1. Check PostgreSQL is running: sudo systemctl status postgresql")
-        logger.error("2. Verify database exists: psql -U postgres -l")
-        logger.error("3. Check credentials in .env file")
+        if db_type == 'postgres':
+            logger.error("\nTroubleshooting:")
+            logger.error("1. Check PostgreSQL is running")
+            logger.error("2. Verify database exists: psql -U postgres -c 'CREATE DATABASE discord_archive;'")
+            logger.error("3. Check credentials in .env file")
         sys.exit(1)
     
     # Initialize schema
     try:
-        logger.info("Creating database schema...")
+        logger.info(f"Creating {db_type} schema...")
         db_manager.initialize_schema()
         logger.info("✓ Schema created successfully")
     except Exception as e:
@@ -98,19 +86,29 @@ def main():
     try:
         conn = db_manager.connect()
         cursor = conn.cursor()
-        cursor.execute("""
-            SELECT table_name 
-            FROM information_schema.tables 
-            WHERE table_schema = 'public'
-            ORDER BY table_name
-        """)
+        
+        if db_type == 'postgres':
+            cursor.execute("""
+                SELECT table_name 
+                FROM information_schema.tables 
+                WHERE table_schema = 'public'
+                ORDER BY table_name
+            """)
+        else:
+            cursor.execute("""
+                SELECT name as table_name 
+                FROM sqlite_master 
+                WHERE type='table' AND name NOT LIKE 'sqlite_%'
+                ORDER BY name
+            """)
+            
         tables = cursor.fetchall()
         cursor.close()
         
         logger.info(f"✓ Created {len(tables)} tables:")
         for table in tables:
-            table_name = table[0] if isinstance(table, (list, tuple)) else table['table_name']
-            logger.info(f"  - {table_name}")
+            name = table['table_name'] if hasattr(table, 'keys') else table[0]
+            logger.info(f"  - {name}")
     except Exception as e:
         logger.error(f"✗ Table verification failed: {e}")
         sys.exit(1)
@@ -120,19 +118,20 @@ def main():
     # Success message
     print()
     print("=" * 60)
-    print("✓ PostgreSQL setup completed successfully!")
+    print(f"✓ {db_type.capitalize()} setup completed successfully!")
     print("=" * 60)
     print()
     print("Next steps:")
     print("1. Verify configuration in .env:")
     print("   - DISCORD_TOKEN")
     print("   - CHANNEL_IDS")
+    print(f"   - DB_TYPE (current: {db_type})")
     print()
     print("2. Start archiving:")
     print("   python3 main.py")
     print()
     print("3. Query your data:")
-    print("   python3 query.py --stats")
+    print("   python3 main.py --stats")
     print()
 
 
