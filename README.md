@@ -4,7 +4,20 @@ Archive Discord channel messages, attachments, threads, and reply chains into a 
 
 ---
 
-## Quick Start
+## Quick Start (Recommended)
+
+Run the automated installer to set up your environment, dependencies, and configuration in one go:
+
+```bash
+chmod +x install.sh
+./install.sh
+```
+
+---
+
+## Manual Installation
+
+If you prefer to set things up yourself:
 
 ### 1. Install dependencies
 
