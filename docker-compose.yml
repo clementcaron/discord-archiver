@@ -1,0 +1,13 @@
+services:
+  archiver:
+    build: .
+    container_name: discord-archiver
+    volumes:
+      - ./archive_data:/app/archive_data
+    env_file:
+      - .env
+    # restart: unless-stopped  # Removed to prevent looping after successful archival
+    # If the user wants to run it as a one-off task (e.g. via cron), 
+    # they can use 'docker-compose run archiver'
+    # By default, it runs main.py which (depending on implementation) 
+    # might keep running or exit.

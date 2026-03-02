@@ -48,6 +48,49 @@ python3 main.py
 
 ---
 
+## Docker Support
+
+You can run the archiver using Docker, which is great for cloud deployments and scheduled tasks.
+
+### 1. Build and Start
+
+```bash
+# Build the image and start the container
+docker-compose up -d --build
+```
+
+### 2. View Logs
+
+```bash
+docker logs -f discord-archiver
+```
+
+### 3. Stop the container
+
+```bash
+docker-compose down
+```
+
+---
+
+## Automation & Cloud
+
+To run the archiver daily on a cloud server using Docker:
+
+1. **Setup Cron:**
+   Open your crontab:
+   ```bash
+   crontab -e
+   ```
+
+2. **Add Cron Job:**
+   Add this line to run it every day at 3:00 AM (adjust path to your project):
+   ```bash
+   0 3 * * * cd /path/to/discord-bot && docker-compose run --rm archiver
+   ```
+
+---
+
 ## Usage
 
 ```bash
