@@ -48,7 +48,7 @@ python3 main.py
 
 ---
 
-## 🛠️ Usage
+## Usage
 
 ```bash
 # Archive channels configured in .env
@@ -66,7 +66,7 @@ python3 main.py --help
 
 ---
 
-## ⚙️ Configuration Reference
+## Configuration Reference
 
 Main settings in `.env`:
 
@@ -82,7 +82,7 @@ For advanced PostgreSQL configuration and deep dives into the data format, see [
 
 ---
 
-## 📂 Storage Structure
+## Storage Structure
 
 ```
 archive_data/
@@ -96,7 +96,7 @@ archive_data/
 
 ---
 
-## 🔄 Migrating from PostgreSQL to SQLite
+## Migrating from PostgreSQL to SQLite
 
 If you were already using the Postgres version and want to switch to the new SQLite default:
 
