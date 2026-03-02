@@ -56,7 +56,7 @@ You can run the archiver using Docker, which is great for cloud deployments and 
 
 ```bash
 # Build the image and start the container
-docker-compose up -d --build
+docker compose up -d --build
 ```
 
 ### 2. View Logs
@@ -68,7 +68,7 @@ docker logs -f discord-archiver
 ### 3. Stop the container
 
 ```bash
-docker-compose down
+docker compose down
 ```
 
 ---
@@ -86,7 +86,7 @@ To run the archiver daily on a cloud server using Docker:
 2. **Add Cron Job:**
    Add this line to run it every day at 3:00 AM (adjust path to your project):
    ```bash
-   0 3 * * * cd /path/to/discord-bot && docker-compose run --rm archiver
+   0 3 * * * cd /path/to/discord-bot && docker compose run --rm archiver
    ```
 
 ---
@@ -139,7 +139,7 @@ archive_data/
 
 ---
 
-## Migrating from PostgreSQL to SQLite
+## Migrating from PostgreSQL to SQLite (and vice versa)
 
 If you were already using the Postgres version and want to switch to the new SQLite default:
 
@@ -147,5 +147,9 @@ If you were already using the Postgres version and want to switch to the new SQL
 2. Run the migration script:
    ```bash
    python3 scripts/migrate.py --from postgres --to sqlite
+   ```
+   Or to migrate from SQLite to Postgres:
+   ```bash
+   python3 scripts/migrate.py --from sqlite --to postgres
    ```
 3. Once verified, you can safely remove your PostgreSQL instance.

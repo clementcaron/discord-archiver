@@ -1,6 +1,6 @@
 """
 Text sanitizers for Discord Archiver
-Cleans and normalizes Discord message content for RAG ingestion
+Cleans and normalizes Discord message content for archival storage
 """
 
 import re
@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 class TextSanitizer:
-    """Sanitizes Discord message text for RAG processing"""
+    """Sanitizes Discord message text for processing"""
     
     # Discord mention patterns
     USER_MENTION_PATTERN = re.compile(r'<@!?(\d+)>')
@@ -112,13 +112,6 @@ class TextSanitizer:
         return TextSanitizer.URL_PATTERN.findall(text)
     
     @staticmethod
-    def has_links(text: str) -> bool:
-        """Check if text contains any URLs"""
-        if not text:
-            return False
-        return bool(TextSanitizer.URL_PATTERN.search(text))
-    
-    @staticmethod
     def extract_mentions(text: str) -> Dict[str, List[str]]:
         """
         Extract all mentions from text
@@ -134,54 +127,6 @@ class TextSanitizer:
             'roles': TextSanitizer.ROLE_MENTION_PATTERN.findall(text),
             'channels': TextSanitizer.CHANNEL_MENTION_PATTERN.findall(text)
         }
-    
-    @staticmethod
-    def is_spam(text: str, max_repetition: int = 10) -> bool:
-        """
-        Detect potential spam content
-        
-        Args:
-            text: Message content
-            max_repetition: Maximum allowed character/word repetition
-            
-        Returns:
-            True if likely spam
-        """
-        if not text:
-            return False
-        
-        # Check for excessive character repetition
-        if re.search(r'(.)\1{' + str(max_repetition) + r',}', text):
-            return True
-        
-        # Check for excessive word repetition
-        words = text.lower().split()
-        if len(words) > 5:
-            word_counts = {}
-            for word in words:
-                word_counts[word] = word_counts.get(word, 0) + 1
-                if word_counts[word] > max_repetition:
-                    return True
-        
-        return False
-    
-    @staticmethod
-    def truncate(text: str, max_length: int = 1000, suffix: str = "...") -> str:
-        """
-        Truncate text to maximum length
-        
-        Args:
-            text: Text to truncate
-            max_length: Maximum length
-            suffix: Suffix to add if truncated
-            
-        Returns:
-            Truncated text
-        """
-        if not text or len(text) <= max_length:
-            return text
-        
-        return text[:max_length - len(suffix)] + suffix
     
     @staticmethod
     def get_content_metadata(text: str) -> Dict[str, any]:
